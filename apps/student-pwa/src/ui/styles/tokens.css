@@ -1,0 +1,64 @@
+/* Jetons du design (source : design/tokens.json). */
+:root {
+  --teal-900: #0e3b3a;
+  --teal-700: #1c6e69;
+  --teal-600: #23837d;
+  --teal-500: #2e9c94;
+  --mint-300: #a8ddd6;
+  --mint-200: #cbede8;
+  --mint-100: #e8f7f4;
+  --peach-200: #fbdcc8;
+  --pink-200: #f7d4d6;
+  --sand-200: #f7e8c6;
+  --lilac-200: #e2ddf6;
+  --wood-500: #b5764a;
+  --ink-900: #1d2526;
+  --ink-600: #5b6667;
+  --ink-300: #d5dbdb;
+  --ink-100: #f3f5f5;
+  --success: #2fa36b;
+  --success-bg: #e3f4ec;
+  --warning: #f0a646;
+  --error: #e06464;
+  --error-bg: #fdecec;
+  --star: #f2b544;
+  --amber-700: #8a5e10;
+  --amber-600: #c98a1e;
+  --rose-600: #c66b74;
+  --violet-500: #7c6cc4;
+  --detail: #ffffff;
+  --hole: #0b3e3b;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --shadow: 0 8px 24px rgba(14, 59, 58, 0.08);
+  --focus: 0 0 0 3px #fff, 0 0 0 6px var(--teal-600);
+
+  --font-ui: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+
+  --touch: 48px;
+  --tabbar-h: 72px;
+  --rail-w: 104px;
+  --pad-x: 20px;
+  --content-max: 640px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@media (min-width: 720px) {
+  :root {
+    --pad-x: 32px;
+    --content-max: 720px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --content-max: 960px;
+  }
+}

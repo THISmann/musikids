@@ -1,0 +1,28 @@
+{
+  "name": "musikids",
+  "private": true,
+  "description": "MusiKids — monorepo : application élève (PWA), espace enseignant et back-office, moteur musical partagé.",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:student": "npm run dev -w @musikids/student-pwa",
+    "dev:staff": "npm run dev -w @musikids/staff-web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "audit:prod": "npm audit --omit=dev",
+    "secrets": "node scripts/gen-secrets.mjs",
+    "stack:up": "docker compose up -d --build --wait",
+    "stack:reset": "docker compose down -v && docker compose up -d --wait",
+    "stack:down": "docker compose down",
+    "test:services": "vitest run --root services/gateway && vitest run --root services/live && vitest run --root services/scores && vitest run --root packages/service-kit",
+    "test:system": "vitest run --config tests/system/vitest.config.mts"
+  }
+}

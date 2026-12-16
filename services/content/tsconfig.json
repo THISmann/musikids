@@ -1,0 +1,4 @@
+{
+  "extends": "../../packages/service-kit/tsconfig.json",
+  "include": ["src"]
+}

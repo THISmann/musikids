@@ -1,0 +1,24 @@
+{
+  "name": "@musikids/music-core",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids — moteur musical pur (notes, portée, rythme, générateurs d'exercices, correction, synchronisation d'horloge) et composant portée React partagés par les applications.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./react/*": "./src/react/*.tsx",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

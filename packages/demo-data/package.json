@@ -1,0 +1,21 @@
+{
+  "name": "@musikids/demo-data",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids : données de démonstration (comptes, classes, catalogue, cursus) partagées par le serveur simulé et les microservices.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@musikids/contracts": "0.1.0",
+    "@musikids/music-core": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

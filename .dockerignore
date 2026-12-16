@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/dev-dist
+**/coverage
+**/*.log
+apps/*/scripts/out
+.env
+.env.*
+.git
+docs

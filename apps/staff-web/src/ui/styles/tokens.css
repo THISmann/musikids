@@ -1,0 +1,51 @@
+/* Jetons de design (design/tokens.json et maquettes-web.html). */
+:root {
+  --teal-900: #0e3b3a;
+  --teal-700: #1c6e69;
+  --teal-600: #23837d;
+  --teal-500: #2e9c94;
+  --mint-300: #a8ddd6;
+  --mint-200: #cbede8;
+  --mint-100: #e8f7f4;
+  --peach-200: #fbdcc8;
+  --pink-200: #f7d4d6;
+  --sand-200: #f7e8c6;
+  --lilac-200: #e2ddf6;
+  --wood-500: #b5764a;
+  --ink-900: #1d2526;
+  --ink-600: #5b6667;
+  --ink-500: #7c8888;
+  --ink-400: #8c9898;
+  --ink-300: #d5dbdb;
+  --ink-100: #f3f5f5;
+  --success: #2fa36b;
+  --warning: #f0a646;
+  --error: #e06464;
+
+  --surface: #fff;
+  --canvas: #f4f7f6;
+  --line: #e6eceb;
+  --card-line: #e3eae8;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --shadow: 0 8px 24px rgba(14, 59, 58, 0.08);
+  --shadow-pop: 0 16px 40px rgba(14, 59, 58, 0.2);
+  --focus: 0 0 0 3px rgba(35, 131, 125, 0.35);
+
+  --font-ui: Poppins, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --side-w: 244px;
+  --top-h: 70px;
+
+  /* Couleurs des classes et des équipes. */
+  --c-teal: #2e9c94;
+  --c-peach: #e79a6b;
+  --c-lilac: #9c8fd8;
+  --c-sand: #e0b04b;
+  --c-pink: #e07d8a;
+  --crown: #e0a030;
+}

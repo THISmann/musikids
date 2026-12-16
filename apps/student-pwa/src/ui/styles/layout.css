@@ -1,0 +1,213 @@
+/*
+ * Mise en page responsive.
+ * - Téléphone (< 720 px) : une colonne, barre d'onglets en bas.
+ * - Tablette portrait (720-1023 px) : colonne centrée plus large, grilles
+ *   à 3 colonnes, barre d'onglets en bas.
+ * - Tablette paysage et ordinateur (≥ 1024 px) : rail de navigation à
+ *   gauche, grilles à 3-4 colonnes.
+ */
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+}
+.bg-soft {
+  background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--mint-100) 100%);
+}
+.bg-mint-top {
+  background: linear-gradient(180deg, var(--mint-200), #fff 45%);
+}
+.bg-peach-top {
+  background: linear-gradient(180deg, var(--peach-200), #fff 50%);
+}
+.bg-level {
+  background: linear-gradient(180deg, var(--mint-100), #fff 30%, #fff 70%, var(--mint-100));
+}
+.bg-teal {
+  background: linear-gradient(180deg, var(--teal-600) 0%, var(--teal-700) 100%);
+  color: #fff;
+}
+
+/* Colonne de contenu centrée. */
+.content {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-left: calc(var(--pad-x) + var(--safe-left));
+  padding-right: calc(var(--pad-x) + var(--safe-right));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.content.narrow {
+  max-width: 560px;
+}
+.content.wide {
+  max-width: 1100px;
+}
+
+/* Écrans avec onglets : place pour la barre du bas ou le rail. */
+.with-tabs .screen {
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+}
+@media (min-width: 1024px) {
+  .with-tabs .screen {
+    padding-bottom: 32px;
+    padding-left: calc(var(--rail-w) + var(--safe-left));
+  }
+}
+
+/* Zone d'actions en bas d'un écran plein. */
+.actions {
+  margin-top: auto;
+  padding-top: 24px;
+  padding-bottom: calc(24px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.actions.stretch {
+  align-items: stretch;
+}
+.actions.row-actions {
+  flex-direction: row;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 28px;
+}
+.section-head a {
+  font-size: 12px;
+  color: var(--teal-600);
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+/* Grille d'arches (modules, ateliers). */
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 12px;
+  margin-top: 28px;
+}
+@media (min-width: 720px) {
+  .arch-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 20px;
+  }
+}
+@media (min-width: 1024px) {
+  .arch-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.arch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+  padding: 4px;
+  border-radius: var(--r-lg);
+}
+.arch-card .arch {
+  width: min(124px, 100%);
+  aspect-ratio: 124 / 96;
+  overflow: visible;
+}
+.arch-card .arch svg {
+  position: absolute;
+  left: 50%;
+}
+
+/* Tuiles « gratuit pour toi » et grilles adaptatives. */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .tile-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.two-cols {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .two-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+/* Écran d'exercice plein écran. */
+.exercise {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+}
+.exercise .content {
+  max-width: 600px;
+}
+.exercise .content.wide {
+  max-width: 1100px;
+}
+
+/* Écran d'accueil : illustration + texte, côte à côte en paysage large. */
+.hero {
+  justify-content: center;
+  gap: 40px;
+  padding-top: 56px;
+  padding-bottom: 32px;
+}
+.welcome-arch {
+  width: min(220px, 56vw, 34dvh);
+  aspect-ratio: 220 / 330;
+  margin: 0 auto;
+}
+.welcome-guitar {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  transform: translateX(-50%);
+}
+.actions-inline {
+  display: flex;
+  justify-content: center;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 32px;
+  }
+  .hero-art,
+  .hero-text {
+    flex: 1;
+  }
+}
+
+.center-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}

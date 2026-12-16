@@ -1,0 +1,172 @@
+# MusiKids : microservices + PostgreSQL (une base et un rôle par service).
+#
+#   node scripts/gen-secrets.mjs      # crée .env (clés, mots de passe) une seule fois
+#   docker compose up -d --build --wait
+#
+# Seule la passerelle est publiée (127.0.0.1:8787). Les services et la base
+# sont sur un réseau interne sans accès extérieur.
+
+name: musikids
+
+x-service: &service
+  build: &build
+    context: .
+    dockerfile: infra/docker/service.Dockerfile
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [backend]
+  environment: &common
+    TZ: Europe/Paris
+    HOST: 0.0.0.0
+    PORT: "3000"
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:?lancer scripts/gen-secrets.mjs}
+    JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?lancer scripts/gen-secrets.mjs}
+    SEED_DEMO: ${SEED_DEMO:-true}
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/ready"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+    start_period: 5s
+
+x-db-service: &db-service
+  <<: *service
+  depends_on:
+    postgres: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?lancer scripts/gen-secrets.mjs}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD}
+      CONTENT_DB_PASSWORD: ${CONTENT_DB_PASSWORD}
+      CLASSROOM_DB_PASSWORD: ${CLASSROOM_DB_PASSWORD}
+      PROGRESS_DB_PASSWORD: ${PROGRESS_DB_PASSWORD}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/10-services.sh:ro
+    networks: [backend]
+    healthcheck:
+      # Par TCP : pendant la création des bases, Postgres ne répond que sur sa socket locale.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  identity:
+    <<: *db-service
+    build: { <<: *build, args: { SERVICE: identity } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://identity:${IDENTITY_DB_PASSWORD}@postgres:5432/identity
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY}
+      STAFF_ORIGINS: ${STAFF_ORIGINS}
+      STUDENT_ORIGINS: ${STUDENT_ORIGINS}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      DEMO_TOTP_SECRETS: ${DEMO_TOTP_SECRETS:-}
+      PARENT_AUTO_VALIDATE_MS: ${PARENT_AUTO_VALIDATE_MS:-0}
+      CLASSROOM_URL: http://classroom:3000
+      AUDIT_URL: http://audit:3000
+
+  content:
+    <<: *db-service
+    build: { <<: *build, args: { SERVICE: content } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://content:${CONTENT_DB_PASSWORD}@postgres:5432/content
+      AUDIT_URL: http://audit:3000
+
+  classroom:
+    <<: *db-service
+    build: { <<: *build, args: { SERVICE: classroom } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://classroom:${CLASSROOM_DB_PASSWORD}@postgres:5432/classroom
+      IDENTITY_URL: http://identity:3000
+      CONTENT_URL: http://content:3000
+      PROGRESS_URL: http://progress:3000
+      AUDIT_URL: http://audit:3000
+
+  progress:
+    <<: *db-service
+    build: { <<: *build, args: { SERVICE: progress } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://progress:${PROGRESS_DB_PASSWORD}@postgres:5432/progress
+      CONTENT_URL: http://content:3000
+
+  audit:
+    <<: *db-service
+    build: { <<: *build, args: { SERVICE: audit } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://audit:${AUDIT_DB_PASSWORD}@postgres:5432/audit
+      CLASSROOM_URL: http://classroom:3000
+
+  live:
+    <<: *service
+    build: { <<: *build, args: { SERVICE: live } }
+    environment:
+      <<: *common
+      CLASSROOM_URL: http://classroom:3000
+      LIVE_DEMO_BOTS: ${LIVE_DEMO_BOTS:-true}
+      LIVE_AUTOPILOT: ${LIVE_AUTOPILOT:-true}
+
+  # Lecture des partitions : tout fichier MusicXML déposé dans content/scores/canons
+  # apparaît dans les canons de l'application, sans redémarrage.
+  scores:
+    <<: *service
+    build: { <<: *build, args: { SERVICE: scores } }
+    environment:
+      <<: *common
+      SCORES_DIR: /scores
+    volumes:
+      - ./content/scores/canons:/scores:ro
+
+  gateway:
+    <<: *service
+    build: { <<: *build, args: { SERVICE: gateway } }
+    networks: [backend, edge]
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8787}:3000"
+    environment:
+      TZ: Europe/Paris
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      IDENTITY_URL: http://identity:3000
+      CONTENT_URL: http://content:3000
+      CLASSROOM_URL: http://classroom:3000
+      PROGRESS_URL: http://progress:3000
+      AUDIT_URL: http://audit:3000
+      SCORES_URL: http://scores:3000
+      LIVE_URL: http://live:3000
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-600}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-60}
+    depends_on:
+      identity: { condition: service_healthy }
+      content: { condition: service_healthy }
+      classroom: { condition: service_healthy }
+      progress: { condition: service_healthy }
+      audit: { condition: service_healthy }
+      live: { condition: service_healthy }
+      scores: { condition: service_healthy }
+
+networks:
+  backend:
+    internal: true
+  edge: {}
+
+volumes:
+  pgdata: {}

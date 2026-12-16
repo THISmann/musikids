@@ -1,0 +1,28 @@
+{
+  "name": "@musikids/service-kit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids : socle commun des microservices Node (Fastify, erreurs, JWT EdDSA, Postgres, outbox, appels internes).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@musikids/contracts": "0.1.0",
+    "@musikids/security": "0.1.0",
+    "fastify": "^5.12.5",
+    "pg": "^8.23.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/pg": "^8.23.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

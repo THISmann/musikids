@@ -1,0 +1,19 @@
+{
+  "name": "@musikids/security",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids — primitives de sécurité partagées (WebCrypto) : hachage PBKDF2, comparaison en temps constant, limiteur d'essais, TOTP.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusiKids — Lot 0 · Maquettes PWA élève</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #0E3B3A;
+    --teal-900: #0E3B3A;
+    --teal-700: #1C6E69;
+    --teal-600: #23837D;
+    --teal-500: #2E9C94;
+    --mint-300: #A8DDD6;
+    --mint-200: #CBEDE8;
+    --mint-100: #E8F7F4;
+    --peach-200: #FBDCC8;
+    --pink-200: #F7D4D6;
+    --sand-200: #F7E8C6;
+    --lilac-200: #E2DDF6;
+    --wood-500: #B5764A;
+    --ink-900: #1D2526;
+    --ink-600: #5B6667;
+    --ink-300: #D5DBDB;
+    --ink-100: #F3F5F5;
+    --success: #2FA36B;
+    --warning: #F0A646;
+    --error: #E06464;
+    --detail: #FFFFFF;
+    --hole: #0B3E3B;
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 22px;
+    --shadow: 0 8px 24px rgba(14, 59, 58, .08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--board); font-family: Poppins, system-ui, sans-serif; color: var(--ink-900); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Planche ---------- */
+  .board-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 18px 48px; background: rgba(14, 59, 58, .92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .board-header h1 { font: italic 700 22px/1 "Playfair Display", serif; color: #fff; }
+  .board-header span { color: var(--mint-300); font-size: 13px; }
+  .board-header nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .board-header nav a { color: #cfe9e5; text-decoration: none; font-size: 12px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; }
+  .board-header nav a:hover { background: rgba(255,255,255,.08); }
+  .section { padding: 56px 48px 24px; background: var(--board); }
+  .section-title { color: #fff; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  .section-name { color: #fff; font: italic 700 34px/1.2 "Playfair Display", serif; margin: 6px 0 8px; }
+  .section-desc { color: #b9d9d4; font-size: 14px; max-width: 760px; line-height: 1.6; }
+  .frames { display: flex; flex-wrap: wrap; gap: 48px 40px; margin-top: 36px; align-items: flex-start; }
+  .frames > div { width: min-content; }
+  .frame-label { color: #cfe9e5; font-size: 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; align-content: flex-end; line-height: 18px; min-height: 36px; }
+  .frame-label b { color: #fff; font-weight: 500; }
+  .frame-label i { font-style: normal; color: var(--mint-300); }
+
+  /* ---------- Téléphone ---------- */
+  .phone { width: 360px; height: 760px; border-radius: 36px; background: #fff; position: relative; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .phone.landscape { width: 760px; height: 360px; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .bg-soft { background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--mint-100) 100%); }
+  .statusbar { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 13px; font-weight: 600; }
+  .statusbar .sys { display: flex; gap: 5px; align-items: center; }
+  .statusbar .sys i { display: block; width: 3px; background: var(--ink-900); border-radius: 1px; }
+  .battery { width: 22px; height: 11px; border: 1.5px solid var(--ink-900); border-radius: 3px; position: relative; margin-left: 4px; }
+  .battery::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: var(--ink-900); border-radius: 1px; }
+  .home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 120px; height: 5px; border-radius: 3px; background: var(--ink-900); opacity: .85; }
+
+  /* ---------- Typo ---------- */
+  .t-display { font: italic 700 30px/1.2 "Playfair Display", serif; color: var(--ink-900); }
+  .t-h1 { font-size: 22px; font-weight: 500; line-height: 1.35; }
+  .t-h2 { font-size: 17px; font-weight: 500; line-height: 1.4; }
+  .t-body { font-size: 15px; line-height: 1.5; }
+  .t-label { font-size: 14px; font-weight: 500; }
+  .t-cap { font-size: 12px; line-height: 1.35; }
+  .muted { color: var(--ink-600); }
+  .teal { color: var(--teal-600); }
+  .center { text-align: center; }
+
+  /* ---------- Utilitaires ---------- */
+  .px { padding-left: 24px; padding-right: 24px; }
+  .row { display: flex; align-items: center; }
+  .col { display: flex; flex-direction: column; }
+  .between { justify-content: space-between; }
+  .gap-4 { gap: 4px; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; } .gap-20 { gap: 20px; } .gap-24 { gap: 24px; }
+  .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; } .mt-24 { margin-top: 24px; } .mt-32 { margin-top: 32px; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .grow { flex: 1; }
+  .bottom { margin-top: auto; padding-bottom: 34px; }
+
+  /* ---------- Composants ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; font-size: 14px; font-weight: 500; }
+  .btn-outline { height: 48px; padding: 0 34px; border: 1.5px solid var(--ink-900); border-radius: var(--r-sm); background: #fff; color: var(--ink-900); }
+  .btn-primary { height: 52px; padding: 0 28px; border-radius: var(--r-md); background: var(--teal-600); color: #fff; font-size: 15px; }
+  .btn-soft { height: 52px; padding: 0 24px; border-radius: var(--r-md); background: var(--mint-200); color: var(--teal-700); font-size: 15px; }
+  .btn-ghost { height: 48px; padding: 0 12px; background: none; color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
+  .btn-block { width: 100%; }
+  .btn[disabled] { background: var(--ink-100); color: #9aa5a5; }
+
+  .progress { height: 4px; border-radius: 2px; background: var(--ink-300); width: 132px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--ink-900); border-radius: 2px; }
+  .progress.wide { width: 100%; height: 6px; background: var(--ink-100); }
+  .progress.wide > i { background: var(--teal-600); }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; height: 32px; padding: 0 14px; border-radius: 999px; border: 1.3px solid var(--teal-600); color: var(--ink-900); font-size: 12.5px; background: #fff; }
+  .chip.on { background: var(--mint-300); border-color: var(--mint-300); color: var(--teal-900); font-weight: 500; }
+  .chip.soft { border-color: transparent; background: var(--ink-100); color: var(--ink-600); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .stars { position: relative; display: inline-flex; color: var(--ink-300); line-height: 0; vertical-align: middle; }
+  .stars > span { display: inline-flex; }
+  .stars > span.on { position: absolute; left: 0; top: 0; overflow: hidden; color: #F2B544; }
+  .stars svg { flex: none; }
+
+  .level { height: 64px; display: flex; align-items: center; justify-content: center; flex-direction: column; border-radius: 999px; font-size: 18px; color: var(--ink-900); }
+  .level small { font-size: 12px; color: var(--ink-600); }
+  .level.on { background: var(--mint-300); height: 96px; font-size: 22px; font-weight: 500; box-shadow: 0 10px 24px rgba(35,131,125,.18); }
+
+  .search { height: 46px; border-radius: 999px; border: 1.3px solid var(--ink-300); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--ink-600); font-size: 13px; background: #fff; }
+
+  .list-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--ink-100); }
+  .list-row:last-child { border-bottom: 0; }
+  .list-row .meta { flex: 1; }
+  .list-row .meta b { display: block; font-size: 14px; font-weight: 500; }
+  .list-row .meta span { font-size: 12px; color: var(--ink-600); }
+
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; color: var(--teal-900); flex: none; }
+  .avatar.sm { width: 34px; height: 34px; font-size: 12px; }
+  .avatar.lg { width: 64px; height: 64px; font-size: 22px; }
+
+  .card { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 16px; }
+  .tile { border-radius: var(--r-lg); padding: 14px; }
+
+  .arch { border-radius: 999px; position: relative; }
+  .a-mint { background: var(--mint-200); }
+  .a-peach { background: var(--peach-200); }
+  .a-pink { background: var(--pink-200); }
+  .a-sand { background: var(--sand-200); }
+  .a-lilac { background: var(--lilac-200); }
+  .a-grey { background: var(--ink-100); }
+
+  .ill { display: block; }
+  .icon { width: 22px; height: 22px; flex: none; }
+  .icon.sm { width: 18px; height: 18px; }
+  .icon.lg { width: 28px; height: 28px; }
+
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #fff; border-top: 1px solid var(--ink-100); display: flex; justify-content: space-around; padding: 10px 8px 26px; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-600); width: 72px; }
+  .tab .pill { width: 54px; height: 30px; border-radius: 999px; display: grid; place-items: center; }
+  .tab.on { color: var(--teal-700); font-weight: 500; }
+  .tab.on .pill { background: var(--mint-200); }
+
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 4px 20px 0; height: 48px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-100); color: var(--ink-900); flex: none; }
+
+  .badge-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .badge-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #FF8A7A; box-shadow: 0 0 0 4px rgba(255,138,122,.25); }
+
+  .pad { border-radius: 50%; display: grid; place-items: center; position: relative; }
+  .pad::before, .pad::after { content: ""; position: absolute; border-radius: 50%; border: 2px solid currentColor; opacity: .18; }
+  .pad::before { inset: 14%; } .pad::after { inset: 30%; opacity: .28; }
+
+  .seg { display: flex; background: var(--ink-100); border-radius: 999px; padding: 4px; }
+  .seg span { flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; font-size: 13px; color: var(--ink-600); }
+  .seg span.on { background: #fff; color: var(--teal-700); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+  .answer { height: 56px; border-radius: var(--r-md); border: 1.5px solid var(--ink-300); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; background: #fff; }
+  .answer.on { border-color: var(--teal-600); background: var(--mint-100); color: var(--teal-700); }
+
+  .staff { position: relative; height: 70px; background: repeating-linear-gradient(180deg, transparent 0 13px, var(--ink-300) 13px 14px); background-size: 100% 14px; background-position: 0 7px; border-left: 2px solid var(--ink-900); border-right: 2px solid var(--ink-900); }
+  .timeline { position: relative; height: 34px; border-radius: 999px; background: var(--ink-100); }
+  .timeline i { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .timeline i.exp { width: 3px; height: 22px; border-radius: 2px; background: var(--ink-300); }
+
+  .ds-card { background: #fff; border-radius: 24px; padding: 28px; }
+  .ds-card h3 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-600); font-weight: 500; margin-bottom: 18px; }
+  .swatch { width: 120px; }
+  .swatch .c { height: 72px; border-radius: 16px; border: 1px solid rgba(0,0,0,.06); }
+  .swatch b { display: block; font-size: 12px; font-weight: 500; margin-top: 8px; }
+  .swatch span { font-size: 11px; color: var(--ink-600); }
+  .note-annot { color: #9fcfc8; font-size: 12px; max-width: 360px; line-height: 1.5; margin-top: 12px; }
+</style>
+<script>
+  if (location.hash.includes("figmacapture")) document.documentElement.style.minWidth = "1700px";
+</script>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+
+<!-- ======================= BIBLIOTHÈQUE SVG ======================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="violin-waist">
+      <rect width="120" height="280" fill="#fff"/>
+      <ellipse cx="14" cy="168" rx="16" ry="18" fill="#000"/>
+      <ellipse cx="106" cy="168" rx="16" ry="18" fill="#000"/>
+    </mask>
+
+    <!-- Guitare -->
+    <symbol id="ill-guitar" viewBox="0 0 120 260">
+      <circle cx="45" cy="10" r="3.5" fill="currentColor"/><circle cx="45" cy="20" r="3.5" fill="currentColor"/><circle cx="45" cy="30" r="3.5" fill="currentColor"/>
+      <circle cx="75" cy="10" r="3.5" fill="currentColor"/><circle cx="75" cy="20" r="3.5" fill="currentColor"/><circle cx="75" cy="30" r="3.5" fill="currentColor"/>
+      <rect x="49" y="2" width="22" height="36" rx="6" fill="currentColor"/>
+      <rect x="54" y="36" width="12" height="104" fill="currentColor"/>
+      <g stroke="var(--detail)" stroke-opacity=".45" stroke-width="1"><line x1="54" y1="52" x2="66" y2="52"/><line x1="54" y1="66" x2="66" y2="66"/><line x1="54" y1="80" x2="66" y2="80"/><line x1="54" y1="94" x2="66" y2="94"/><line x1="54" y1="108" x2="66" y2="108"/><line x1="54" y1="122" x2="66" y2="122"/></g>
+      <circle cx="60" cy="160" r="34" fill="currentColor"/>
+      <circle cx="60" cy="212" r="44" fill="currentColor"/>
+      <circle cx="60" cy="182" r="19" fill="none" stroke="var(--detail)" stroke-opacity=".4" stroke-width="2"/>
+      <circle cx="60" cy="182" r="14" fill="var(--hole)"/>
+      <rect x="44" y="222" width="32" height="7" rx="3" fill="var(--hole)"/>
+      <g stroke="var(--detail)" stroke-width=".8" stroke-opacity=".85"><line x1="57" y1="6" x2="57" y2="224"/><line x1="59" y1="6" x2="59" y2="224"/><line x1="61" y1="6" x2="61" y2="224"/><line x1="63" y1="6" x2="63" y2="224"/></g>
+    </symbol>
+
+    <!-- Violon -->
+    <symbol id="ill-violin" viewBox="0 0 120 280">
+      <circle cx="60" cy="14" r="10" fill="currentColor"/>
+      <circle cx="60" cy="14" r="4" fill="none" stroke="var(--detail)" stroke-opacity=".6" stroke-width="1.5"/>
+      <rect x="40" y="27" width="40" height="4" rx="2" fill="currentColor"/>
+      <rect x="40" y="38" width="40" height="4" rx="2" fill="currentColor"/>
+      <rect x="53" y="20" width="14" height="28" rx="4" fill="currentColor"/>
+      <g mask="url(#violin-waist)" fill="currentColor">
+        <ellipse cx="60" cy="128" rx="35" ry="34"/>
+        <ellipse cx="60" cy="210" rx="41" ry="45"/>
+        <rect x="28" y="128" width="64" height="82"/>
+      </g>
+      <rect x="55" y="44" width="10" height="132" rx="3" fill="var(--hole)"/>
+      <path d="M42 150 q-7 12 0 24 q7 12 0 24" stroke="var(--hole)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M78 150 q7 12 0 24 q-7 12 0 24" stroke="var(--hole)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <rect x="45" y="196" width="30" height="5" rx="2" fill="var(--detail)"/>
+      <path d="M52 214 L68 214 L64 248 L56 248 Z" fill="var(--hole)"/>
+      <g stroke="var(--detail)" stroke-width=".7" stroke-opacity=".9"><line x1="57" y1="24" x2="56" y2="214"/><line x1="59" y1="24" x2="59" y2="214"/><line x1="61" y1="24" x2="61" y2="214"/><line x1="63" y1="24" x2="64" y2="214"/></g>
+    </symbol>
+
+    <!-- Archet -->
+    <symbol id="ill-bow" viewBox="0 0 20 300">
+      <rect x="8" y="0" width="4" height="290" rx="2" fill="currentColor"/>
+      <rect x="13" y="12" width="1.6" height="262" fill="currentColor" opacity=".55"/>
+      <rect x="4" y="262" width="12" height="28" rx="3" fill="currentColor"/>
+    </symbol>
+
+    <!-- Clarinette -->
+    <symbol id="ill-clarinet" viewBox="0 0 60 300">
+      <path d="M25 2 L35 2 L38 30 L22 30 Z" fill="var(--hole)"/>
+      <rect x="21" y="20" width="18" height="6" rx="2" fill="var(--detail)" opacity=".8"/>
+      <rect x="21" y="30" width="18" height="26" rx="4" fill="currentColor"/>
+      <rect x="23" y="56" width="14" height="100" fill="currentColor"/>
+      <rect x="20.5" y="154" width="19" height="7" rx="2" fill="currentColor"/>
+      <rect x="23" y="160" width="14" height="90" fill="currentColor"/>
+      <path d="M23 248 L37 248 Q40 272 52 296 L8 296 Q20 272 23 248 Z" fill="currentColor"/>
+      <g fill="var(--hole)"><circle cx="30" cy="80" r="3.6"/><circle cx="30" cy="100" r="3.6"/><circle cx="30" cy="120" r="3.6"/><circle cx="30" cy="182" r="3.6"/><circle cx="30" cy="202" r="3.6"/><circle cx="30" cy="222" r="3.6"/></g>
+      <g stroke="var(--detail)" stroke-width="1.2" stroke-opacity=".7"><line x1="35" y1="70" x2="35" y2="140"/><line x1="35" y1="172" x2="35" y2="236"/></g>
+    </symbol>
+
+    <!-- Flûte à bec -->
+    <symbol id="ill-recorder" viewBox="0 0 40 260">
+      <path d="M12 4 Q20 0 28 4 L28 52 L12 52 Z" fill="currentColor"/>
+      <rect x="15" y="34" width="10" height="6" rx="1.5" fill="var(--hole)"/>
+      <rect x="13" y="50" width="14" height="180" fill="currentColor"/>
+      <rect x="11" y="52" width="18" height="6" rx="2" fill="currentColor"/>
+      <path d="M13 226 L27 226 Q30 244 34 256 L6 256 Q10 244 13 226 Z" fill="currentColor"/>
+      <g fill="var(--hole)"><circle cx="20" cy="80" r="3"/><circle cx="20" cy="100" r="3"/><circle cx="20" cy="120" r="3"/><circle cx="20" cy="146" r="3"/><circle cx="20" cy="166" r="3"/><circle cx="20" cy="186" r="3"/><circle cx="20" cy="206" r="2.4"/></g>
+    </symbol>
+
+    <!-- Conga -->
+    <symbol id="ill-conga" viewBox="0 0 120 170">
+      <path d="M28 22 Q16 86 38 162 L82 162 Q104 86 92 22 Z" fill="currentColor"/>
+      <ellipse cx="60" cy="22" rx="32" ry="9" fill="var(--detail)"/>
+      <ellipse cx="60" cy="22" rx="32" ry="9" fill="none" stroke="var(--hole)" stroke-width="3"/>
+      <rect x="24" y="30" width="72" height="6" rx="3" fill="var(--hole)" opacity=".8"/>
+      <rect x="30" y="148" width="60" height="6" rx="3" fill="var(--hole)" opacity=".8"/>
+      <polyline points="30,40 40,62 50,40 60,62 70,40 80,62 90,40" fill="none" stroke="var(--detail)" stroke-width="2" stroke-opacity=".75"/>
+    </symbol>
+
+    <!-- Clavier de piano -->
+    <symbol id="ill-piano" viewBox="0 0 160 96">
+      <rect x="0" y="0" width="160" height="12" rx="4" fill="currentColor"/>
+      <g fill="#fff" stroke="currentColor" stroke-width="2.5"><rect x="2" y="10" width="22" height="84" rx="3"/><rect x="24" y="10" width="22" height="84" rx="3"/><rect x="46" y="10" width="22" height="84" rx="3"/><rect x="68" y="10" width="22" height="84" rx="3"/><rect x="90" y="10" width="22" height="84" rx="3"/><rect x="112" y="10" width="22" height="84" rx="3"/><rect x="134" y="10" width="24" height="84" rx="3"/></g>
+      <g fill="currentColor"><rect x="16" y="10" width="14" height="52" rx="2"/><rect x="39" y="10" width="14" height="52" rx="2"/><rect x="83" y="10" width="14" height="52" rx="2"/><rect x="105" y="10" width="14" height="52" rx="2"/><rect x="127" y="10" width="14" height="52" rx="2"/></g>
+    </symbol>
+
+    <!-- Portée + clé de sol stylisée -->
+    <symbol id="ill-staff" viewBox="0 0 160 110">
+      <g stroke="currentColor" stroke-width="2.2"><line x1="4" y1="28" x2="156" y2="28"/><line x1="4" y1="44" x2="156" y2="44"/><line x1="4" y1="60" x2="156" y2="60"/><line x1="4" y1="76" x2="156" y2="76"/><line x1="4" y1="92" x2="156" y2="92"/></g>
+      <path d="M30 104 C22 104 22 92 30 92 C38 92 36 104 30 104 M30 98 L30 10 C30 2 42 4 40 16 C38 30 14 40 14 62 C14 80 44 82 44 64 C44 50 26 50 26 62" fill="none" stroke="var(--hole)" stroke-width="3.4" stroke-linecap="round"/>
+      <g fill="currentColor"><ellipse cx="78" cy="68" rx="9" ry="7" transform="rotate(-20 78 68)"/><rect x="85" y="22" width="3" height="46"/><ellipse cx="112" cy="52" rx="9" ry="7" transform="rotate(-20 112 52)"/><rect x="119" y="8" width="3" height="44"/><ellipse cx="142" cy="36" rx="9" ry="7" transform="rotate(-20 142 36)"/></g>
+    </symbol>
+
+    <!-- Mascotte « Do » (croche) -->
+    <symbol id="mascot" viewBox="0 0 120 140">
+      <rect x="76" y="8" width="9" height="100" rx="4.5" fill="currentColor"/>
+      <path d="M84 8 q34 10 26 48 q-8 -18 -26 -20 Z" fill="currentColor"/>
+      <ellipse cx="56" cy="104" rx="32" ry="25" transform="rotate(-20 56 104)" fill="currentColor"/>
+      <circle cx="45" cy="101" r="7.5" fill="#fff"/><circle cx="66" cy="94" r="7.5" fill="#fff"/>
+      <circle cx="47" cy="102" r="3.8" fill="var(--hole)"/><circle cx="68" cy="95" r="3.8" fill="var(--hole)"/>
+      <ellipse cx="36" cy="114" rx="6" ry="3.5" fill="#F7A8A8" opacity=".9"/><ellipse cx="76" cy="106" rx="6" ry="3.5" fill="#F7A8A8" opacity=".9"/>
+      <path d="M50 116 q8 6 16 -2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Notes de rythme -->
+    <symbol id="n-q" viewBox="0 0 22 56"><ellipse cx="9" cy="47" rx="8" ry="6" transform="rotate(-20 9 47)" fill="currentColor"/><rect x="15" y="4" width="2.6" height="43" fill="currentColor"/></symbol>
+    <symbol id="n-h" viewBox="0 0 22 56"><ellipse cx="9" cy="47" rx="7" ry="5" transform="rotate(-20 9 47)" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="15" y="4" width="2.6" height="43" fill="currentColor"/></symbol>
+    <symbol id="n-8" viewBox="0 0 44 56"><ellipse cx="9" cy="47" rx="8" ry="6" transform="rotate(-20 9 47)" fill="currentColor"/><ellipse cx="33" cy="47" rx="8" ry="6" transform="rotate(-20 33 47)" fill="currentColor"/><rect x="15" y="4" width="2.6" height="43" fill="currentColor"/><rect x="39" y="4" width="2.6" height="43" fill="currentColor"/><rect x="15" y="4" width="27" height="6" fill="currentColor"/></symbol>
+    <symbol id="n-3" viewBox="0 0 64 60"><text x="30" y="9" font-size="11" font-family="Poppins" font-weight="600" fill="currentColor">3</text><g transform="translate(0 4)"><ellipse cx="9" cy="47" rx="7" ry="5.5" transform="rotate(-20 9 47)" fill="currentColor"/><ellipse cx="31" cy="47" rx="7" ry="5.5" transform="rotate(-20 31 47)" fill="currentColor"/><ellipse cx="53" cy="47" rx="7" ry="5.5" transform="rotate(-20 53 47)" fill="currentColor"/><rect x="14" y="8" width="2.4" height="39" fill="currentColor"/><rect x="36" y="8" width="2.4" height="39" fill="currentColor"/><rect x="58" y="8" width="2.4" height="39" fill="currentColor"/><rect x="14" y="8" width="46" height="5" fill="currentColor"/></g></symbol>
+    <symbol id="n-w" viewBox="0 0 22 56"><ellipse cx="11" cy="47" rx="9" ry="6.5" transform="rotate(-20 11 47)" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+    <symbol id="n-8d" viewBox="0 0 44 56"><ellipse cx="9" cy="9" rx="8" ry="6" transform="rotate(-20 9 9)" fill="currentColor"/><ellipse cx="33" cy="9" rx="8" ry="6" transform="rotate(-20 33 9)" fill="currentColor"/><rect x="2" y="10" width="2.6" height="42" fill="currentColor"/><rect x="26" y="10" width="2.6" height="42" fill="currentColor"/><rect x="2" y="46" width="27" height="6" fill="currentColor"/></symbol>
+
+    <!-- Icônes -->
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V6a3 3 0 0 1 3-3h13v15H7a3 3 0 0 0-3 3 3 3 0 0 0 3 3h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 16v-4a8 8 0 0 1 16 0v4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 15h3v6H5a1 1 0 0 1-1-1zM20 15h-3v6h2a1 1 0 0 0 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H5.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5s6.5 5 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.2 2.2-5.4 2.2-5.4s.2 3.1 2.3 3.1c0-4.4 2-9.2 2-9.2z" fill="currentColor"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5"/></g><g fill="currentColor"><rect x="14" y="14" width="3" height="3"/><rect x="17.5" y="17.5" width="3" height="3"/><rect x="14" y="18.5" width="2" height="2"/><rect x="18.5" y="14" width="2" height="2"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 8l4 4 4-6 4 6 4-4-2 10H6z" fill="currentColor"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z" fill="currentColor"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-2l4-3v10l-4-3c-4 4-10 3-13-2z" fill="currentColor"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l8-8" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5L20 3.5v12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 13h17M12 9v11.5M12 9S10.5 4 8 4.5 7 9 12 9zm0 0s1.5-5 4-4.5S17 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ======================= EN-TÊTE ======================= -->
+<header class="board-header">
+  <h1>MusiKids</h1>
+  <span>Lot 0 · Maquettes PWA élève · v0.1 — 4 oct. 2026</span>
+  <nav>
+    <a href="maquettes-web.html">Web prof et admin →</a>
+    <a href="#ds">00 Design system</a>
+    <a href="#flow1">01 Bienvenue</a>
+    <a href="#flow2">02 Inscription</a>
+    <a href="#flow3">03 Apprendre</a>
+    <a href="#flow4">04 Exercices</a>
+    <a href="#flow5">05 En classe</a>
+  </nav>
+</header>
+
+<!-- ======================= 00 DESIGN SYSTEM ======================= -->
+<section class="section" id="ds">
+  <div class="section-title">00 · Fondations</div>
+  <div class="section-name">Design system</div>
+  <p class="section-desc">Le style de référence (arches pastel, instruments en aplat sarcelle, titre serif italique, boutons fins) est adapté à des enfants de 5 à 12 ans : zones tactiles de 48 px minimum, texte de 15 px, contraste AA, une mascotte qui guide et rassure.</p>
+
+  <div class="frames">
+    <div class="ds-card" style="width:820px">
+      <h3>Couleurs</h3>
+      <div class="row gap-16" style="flex-wrap:wrap">
+        <div class="swatch"><div class="c" style="background:var(--teal-900)"></div><b>Teal 900</b><span>#0E3B3A · planches</span></div>
+        <div class="swatch"><div class="c" style="background:var(--teal-700)"></div><b>Teal 700</b><span>#1C6E69 · illustrations</span></div>
+        <div class="swatch"><div class="c" style="background:var(--teal-600)"></div><b>Teal 600</b><span>#23837D · primaire</span></div>
+        <div class="swatch"><div class="c" style="background:var(--mint-300)"></div><b>Mint 300</b><span>#A8DDD6 · sélection</span></div>
+        <div class="swatch"><div class="c" style="background:var(--mint-200)"></div><b>Mint 200</b><span>#CBEDE8 · arches</span></div>
+        <div class="swatch"><div class="c" style="background:var(--mint-100)"></div><b>Mint 100</b><span>#E8F7F4 · dégradés</span></div>
+        <div class="swatch"><div class="c" style="background:var(--peach-200)"></div><b>Peach 200</b><span>#FBDCC8</span></div>
+        <div class="swatch"><div class="c" style="background:var(--pink-200)"></div><b>Pink 200</b><span>#F7D4D6</span></div>
+        <div class="swatch"><div class="c" style="background:var(--sand-200)"></div><b>Sand 200</b><span>#F7E8C6</span></div>
+        <div class="swatch"><div class="c" style="background:var(--lilac-200)"></div><b>Lilac 200</b><span>#E2DDF6</span></div>
+        <div class="swatch"><div class="c" style="background:var(--wood-500)"></div><b>Wood 500</b><span>#B5764A · bois</span></div>
+        <div class="swatch"><div class="c" style="background:var(--ink-900)"></div><b>Ink 900</b><span>#1D2526 · texte</span></div>
+        <div class="swatch"><div class="c" style="background:var(--ink-600)"></div><b>Ink 600</b><span>#5B6667 · secondaire</span></div>
+        <div class="swatch"><div class="c" style="background:var(--success)"></div><b>Succès</b><span>#2FA36B</span></div>
+        <div class="swatch"><div class="c" style="background:var(--warning)"></div><b>Presque</b><span>#F0A646</span></div>
+        <div class="swatch"><div class="c" style="background:var(--error)"></div><b>À revoir</b><span>#E06464</span></div>
+      </div>
+    </div>
+
+    <div class="ds-card" style="width:420px">
+      <h3>Typographie</h3>
+      <div class="col gap-16">
+        <div><div class="t-display">Explore la musique</div><div class="t-cap muted mt-8">Display · Playfair Display Italic 700 · 30/36</div></div>
+        <div><div class="t-h1">Quel instrument joues-tu ?</div><div class="t-cap muted">H1 · Poppins Medium · 22/30</div></div>
+        <div><div class="t-h2">Continuer ma leçon</div><div class="t-cap muted">H2 · Poppins Medium · 17/24</div></div>
+        <div><div class="t-body">Touche le bouton pour écouter.</div><div class="t-cap muted">Body · Poppins Regular · 15/22</div></div>
+        <div><div class="t-cap">Reste 2 jours</div><div class="t-cap muted">Caption · Poppins Regular · 12/16</div></div>
+      </div>
+    </div>
+
+    <div class="ds-card" style="width:620px">
+      <h3>Boutons, pastilles, contrôles</h3>
+      <div class="row gap-12" style="flex-wrap:wrap">
+        <button class="btn btn-primary">Valider</button>
+        <button class="btn btn-soft">Réécouter</button>
+        <button class="btn btn-outline">Suivant</button>
+        <button class="btn btn-primary" disabled>Désactivé</button>
+        <button class="btn btn-ghost">Je suis un parent</button>
+      </div>
+      <div class="chips mt-24">
+        <span class="chip on">Rythme</span><span class="chip">Chansons</span><span class="chip on">Piano</span><span class="chip">Jeux d'écoute</span><span class="chip soft">Filtre</span>
+      </div>
+      <div class="row gap-24 mt-24" style="gap:24px">
+        <div class="progress"><i style="width:45%"></i></div>
+        <div class="seg" style="width:200px"><span class="on">Do Ré Mi</span><span>C D E</span></div>
+      </div>
+      <div class="search mt-24" style="width:300px"><svg class="icon sm"><use href="#i-search"/></svg>Chercher un atelier</div>
+    </div>
+
+    <div class="ds-card" style="width:420px">
+      <h3>Niveaux, réponses, liste</h3>
+      <div class="col gap-8">
+        <div class="level">Éveil</div>
+        <div class="level on">Initiation</div>
+      </div>
+      <div class="row gap-8 mt-16"><div class="answer grow">Quarte juste</div><div class="answer on grow">Quinte juste</div></div>
+      <div class="list-row mt-8"><div class="avatar a-peach">L</div><div class="meta"><b>Les doigtés</b><span>6 activités · 12 min</span></div><svg class="icon"><use href="#i-chev"/></svg></div>
+    </div>
+
+    <div class="ds-card" style="width:620px">
+      <h3>Illustrations (aplat 2 tons) et mascotte « Do »</h3>
+      <div class="row gap-16" style="align-items:flex-end">
+        <div class="arch a-mint" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:132px;width:60px;color:var(--teal-700)"><use href="#ill-guitar"/></svg></div>
+        <div class="arch a-peach" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:130px;width:56px;color:var(--teal-700)"><use href="#ill-violin"/></svg></div>
+        <div class="arch a-pink" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:132px;width:28px;color:var(--teal-700)"><use href="#ill-clarinet"/></svg></div>
+        <div class="arch a-sand" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:90px;width:64px;color:var(--wood-500)"><use href="#ill-conga"/></svg></div>
+        <div class="arch a-lilac" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:130px;width:22px;color:var(--teal-700)"><use href="#ill-recorder"/></svg></div>
+        <div class="arch a-mint" style="width:84px;height:150px;display:grid;place-items:center"><svg class="ill" style="height:96px;width:80px;color:var(--teal-700)"><use href="#mascot"/></svg></div>
+      </div>
+      <p class="t-cap muted mt-16">Règle : instrument en Teal 700 (ou Wood 500 pour le bois) sur une arche pastel ; détails en blanc et en Teal profond (#0B3E3B). L'instrument peut dépasser du haut de l'arche, comme dans la référence.</p>
+    </div>
+
+    <div class="ds-card" style="width:420px">
+      <h3>Navigation</h3>
+      <div style="position:relative;height:84px;border-radius:16px;overflow:hidden;border:1px solid var(--ink-100)">
+        <div class="tabbar" style="position:absolute">
+          <div class="tab on"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div>
+        </div>
+      </div>
+      <p class="t-cap muted mt-16">4 onglets fixes, libellés toujours visibles (les jeunes lecteurs s'appuient sur l'icône et la position).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 BIENVENUE & INSTALLATION ======================= -->
+<section class="section" id="flow1">
+  <div class="section-title">01 · Parcours</div>
+  <div class="section-name">Bienvenue, accès libre et connexion</div>
+  <p class="section-desc">Premier contact et installation de la PWA (tutoriel iOS). L'enfant choisit ensuite : créer son compte, se connecter, ou essayer sans compte. Sans compte, il accède aux cours et exercices gratuits (solfège de base, clapback à une main basique) ; la classe, les devoirs et les quiz en direct demandent d'être connecté.</p>
+
+  <div class="frames">
+    <!-- 1.1 Bienvenue -->
+    <div>
+      <div class="frame-label"><b>1.1 Bienvenue</b><i>Le bouton déverrouille aussi le son</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="arch a-mint mx-auto" style="width:220px;height:330px;margin-top:54px">
+          <svg class="ill" style="position:absolute;left:50%;top:-40px;transform:translateX(-50%);height:350px;width:162px;color:var(--teal-700)"><use href="#ill-guitar"/></svg>
+        </div>
+        <h2 class="t-display center mt-32">Explore le monde<br>de la musique</h2>
+        <p class="t-body muted center px mt-12">Solfège, instruments et jeux d'écoute pour apprendre en t'amusant.</p>
+        <div class="center mt-24"><button class="btn btn-outline">C'est parti !</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 1.2 Installation iOS -->
+    <div>
+      <div class="frame-label"><b>1.2 Installer sur iPhone</b><i>Tutoriel en 3 étapes (pas d'installation automatique sur iOS)</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px mt-16">
+          <span class="chip soft">Sur iPhone et iPad</span>
+          <h2 class="t-h1 mt-16">Installe MusiKids sur ton écran d'accueil</h2>
+          <p class="t-body muted mt-8">Tu la retrouveras comme une vraie application. Demande à un adulte de t'aider.</p>
+        </div>
+        <div class="px col gap-12 mt-24">
+          <div class="card row gap-16"><div class="avatar a-mint">1</div><div class="grow t-body">Touche <b>Partager</b></div><div class="icon-btn" style="background:var(--mint-100);color:var(--teal-700)"><svg class="icon"><use href="#i-share"/></svg></div></div>
+          <div class="card row gap-16"><div class="avatar a-peach">2</div><div class="grow t-body">Choisis <b>« Sur l'écran d'accueil »</b></div><div class="icon-btn" style="background:#FFF3EB;color:var(--wood-500)"><svg class="icon"><use href="#i-plus-sq"/></svg></div></div>
+          <div class="card row gap-16"><div class="avatar a-pink">3</div><div class="grow t-body">Touche <b>Ajouter</b>, puis ouvre l'icône</div><div class="icon-btn" style="background:#FDEFF0;color:#C66B74"><svg class="icon"><use href="#i-music"/></svg></div></div>
+        </div>
+        <div class="px mt-16"><p class="t-cap muted">Crée ton compte ou connecte-toi <b>après</b> avoir ouvert l'application depuis l'écran d'accueil.</p></div>
+        <div class="px bottom col gap-8">
+          <button class="btn btn-primary btn-block">J'ai installé l'application</button>
+          <button class="btn btn-ghost">Continuer dans le navigateur</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 1.3 Choix d'entrée -->
+    <div>
+      <div class="frame-label"><b>1.3 Comment commencer ?</b><i>Créer un compte, se connecter ou essayer sans compte</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="center mt-16"><svg class="ill mx-auto" style="height:108px;width:94px;color:var(--teal-600)"><use href="#mascot"/></svg></div>
+        <h2 class="t-h1 center mt-12 px">Bonjour !<br>Comment veux-tu commencer ?</h2>
+        <div class="px col gap-12 mt-24">
+          <div class="tile a-mint row gap-16" style="padding:16px 18px">
+            <div class="icon-btn" style="width:52px;height:52px;background:#fff;color:var(--teal-700)"><svg class="icon lg"><use href="#i-star"/></svg></div>
+            <div class="grow"><div class="t-h2">Créer mon compte</div><div class="t-cap muted">Garde tes étoiles et retrouve ta classe</div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+          <div class="tile a-peach row gap-16" style="padding:16px 18px">
+            <div class="icon-btn" style="width:52px;height:52px;background:#fff;color:var(--wood-500)"><svg class="icon lg"><use href="#i-lock"/></svg></div>
+            <div class="grow"><div class="t-h2">J'ai déjà un compte</div><div class="t-cap muted">Avec mon code élève</div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+          <div class="tile row gap-16" style="padding:14px 18px;background:#fff;border:1.5px dashed var(--teal-500)">
+            <div class="icon-btn" style="width:52px;height:52px;background:var(--mint-100);color:var(--teal-600)"><svg class="icon lg"><use href="#i-headphones"/></svg></div>
+            <div class="grow"><div class="t-h2">Essayer sans compte</div><div class="t-cap muted">Solfège et exercices gratuits</div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+        </div>
+        <div class="bottom center"><button class="btn btn-ghost">Je suis un parent</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 1.4 Accueil sans compte -->
+    <div>
+      <div class="frame-label"><b>1.4 Accueil sans compte</b><i>Mode découverte : contenus gratuits uniquement</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px row between mt-8">
+          <div><div class="t-cap muted">Mode découverte</div><div class="t-h1">Bonjour !</div></div>
+          <button class="btn btn-outline" style="padding:0 18px">Me connecter</button>
+        </div>
+        <div class="px mt-16">
+          <div class="tile row gap-12" style="background:var(--teal-600);color:#fff;padding:14px 16px">
+            <div class="grow"><div class="t-label">Crée ton compte, c'est gratuit</div><div class="t-cap" style="opacity:.85;margin-top:2px">Garde tes étoiles et rejoins ta classe</div></div>
+            <button class="btn" style="height:40px;padding:0 16px;border-radius:999px;background:#fff;color:var(--teal-700)">Créer</button>
+          </div>
+        </div>
+        <div class="px row between mt-24"><div class="t-h2">Gratuit pour toi</div><span class="t-cap teal">Tout voir</span></div>
+        <div class="px mt-12" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="tile a-mint col between" style="height:150px">
+            <svg class="ill" style="height:60px;width:88px;color:var(--teal-700)"><use href="#ill-staff"/></svg>
+            <div><div class="t-label">Solfège</div><div class="t-cap muted">Les bases · modules 1 à 3</div></div>
+          </div>
+          <div class="tile a-sand col between" style="height:150px">
+            <svg class="ill" style="height:66px;width:48px;color:var(--wood-500)"><use href="#ill-conga"/></svg>
+            <div><div class="t-label">Clapback</div><div class="t-cap muted">Une main · cartes 1 à 3</div></div>
+          </div>
+          <div class="tile a-peach col between" style="height:150px">
+            <svg class="ill" style="height:50px;width:84px;color:var(--teal-700)"><use href="#ill-piano"/></svg>
+            <div><div class="t-label">Les notes</div><div class="t-cap muted">Reconnaître Do Ré Mi</div></div>
+          </div>
+          <div class="tile a-grey col between" style="height:150px;color:var(--ink-600)">
+            <div class="icon-btn" style="background:#fff"><svg class="icon"><use href="#i-lock"/></svg></div>
+            <div><div class="t-label" style="color:var(--ink-900)">Ma classe</div><div class="t-cap">Connecte-toi pour la voir</div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div>
+          <div class="tab" style="opacity:.5"><div class="pill"><svg class="icon"><use href="#i-lock"/></svg></div>Classes</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 1.5 Classe verrouillée -->
+    <div>
+      <div class="frame-label"><b>1.5 Classe verrouillée</b><i>Toucher « Classes » sans compte ouvre ce panneau</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px mt-8"><div class="t-cap muted">Mode découverte</div><div class="t-h1">Bonjour !</div></div>
+        <div class="px mt-16"><div class="tile" style="height:70px;background:var(--teal-600)"></div></div>
+        <div class="px mt-24" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="tile a-mint" style="height:150px"></div><div class="tile a-sand" style="height:150px"></div></div>
+        <div style="position:absolute;inset:0;background:rgba(14,59,58,.5)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 36px 36px;padding:14px 24px 40px">
+          <div style="width:44px;height:5px;border-radius:3px;background:var(--ink-300);margin:0 auto"></div>
+          <div class="arch a-mint mx-auto mt-24" style="width:96px;height:120px;display:grid;place-items:center;color:var(--teal-700)"><svg class="icon" style="width:48px;height:48px"><use href="#i-users"/></svg></div>
+          <h2 class="t-h1 center mt-16">Ta classe t'attend !</h2>
+          <p class="t-body muted center mt-8">Connecte-toi pour voir ta classe, tes devoirs et les quiz en direct.</p>
+          <div class="tile a-sand row gap-12 mt-16" style="padding:12px 14px;align-items:flex-start"><svg class="icon sm" style="color:#C98A1E"><use href="#i-users"/></svg><span class="t-cap">C'est ton professeur qui t'ajoute à sa classe, grâce à ton code élève.</span></div>
+          <div class="col gap-8 mt-24">
+            <button class="btn btn-primary btn-block">Me connecter</button>
+            <button class="btn btn-soft btn-block">Créer mon compte</button>
+          </div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 1.6 Connexion -->
+    <div>
+      <div class="frame-label"><b>1.6 Connexion</b><i>Code élève + 3 images secrètes · 5 essais max</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div></div>
+        <div class="px mt-8">
+          <h2 class="t-h1">Content de te revoir !</h2>
+          <div class="t-cap muted mt-16">Mon code élève</div>
+          <div class="row gap-8 mt-8">
+            <div class="search grow" style="height:52px;border:2px solid var(--teal-600);color:var(--ink-900);font-size:18px;font-weight:600;letter-spacing:.14em">LEA-4821</div>
+            <div class="icon-btn" style="width:52px;height:52px;background:var(--mint-200);color:var(--teal-700)"><svg class="icon"><use href="#i-qr"/></svg></div>
+          </div>
+          <div class="row gap-8 mt-8 t-cap teal"><svg class="icon sm"><use href="#i-check"/></svg>Léa · compte trouvé</div>
+          <div class="row between mt-24">
+            <span class="t-label">Touche tes 3 images secrètes</span>
+            <span class="row gap-4"><span class="avatar" style="width:22px;height:22px;font-size:11px;background:var(--teal-600);color:#fff">1</span><span class="avatar" style="width:22px;height:22px;font-size:11px;background:var(--teal-600);color:#fff">2</span><span class="avatar" style="width:22px;height:22px;border:2px dashed var(--ink-300);background:#fff"></span></span>
+          </div>
+        </div>
+        <div class="px mt-12" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="tile a-sand" style="height:80px;display:grid;place-items:center;color:#E3A93B;outline:3px solid var(--teal-600);outline-offset:2px"><svg class="icon" style="width:36px;height:36px"><use href="#i-sun"/></svg></div>
+          <div class="tile a-lilac" style="height:80px;display:grid;place-items:center;color:#7C6CC4"><svg class="icon" style="width:36px;height:36px"><use href="#i-moon"/></svg></div>
+          <div class="tile a-pink" style="height:80px;display:grid;place-items:center;color:#D86A78"><svg class="icon" style="width:36px;height:36px"><use href="#i-heart"/></svg></div>
+          <div class="tile a-mint" style="height:80px;display:grid;place-items:center;color:var(--teal-600)"><svg class="icon" style="width:36px;height:36px"><use href="#i-leaf"/></svg></div>
+          <div class="tile a-peach" style="height:80px;display:grid;place-items:center;color:var(--wood-500);outline:3px solid var(--teal-600);outline-offset:2px"><svg class="icon" style="width:36px;height:36px"><use href="#i-fish"/></svg></div>
+          <div class="tile a-grey" style="height:80px;display:grid;place-items:center;color:#8FA3A3"><svg class="icon" style="width:36px;height:36px"><use href="#i-cloud"/></svg></div>
+          <div class="tile a-mint" style="height:80px;display:grid;place-items:center;color:var(--teal-700)"><svg class="icon" style="width:36px;height:36px"><use href="#i-music"/></svg></div>
+          <div class="tile a-sand" style="height:80px;display:grid;place-items:center;color:#E3A93B"><svg class="icon" style="width:36px;height:36px"><use href="#i-star"/></svg></div>
+          <div class="tile a-pink" style="height:80px;display:grid;place-items:center;color:#D86A78"><svg class="icon" style="width:36px;height:36px"><use href="#i-gift"/></svg></div>
+        </div>
+        <div class="bottom center"><button class="btn btn-ghost">J'ai oublié (un parent reçoit un lien)</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 INSCRIPTION ======================= -->
+<section class="section" id="flow2">
+  <div class="section-title">02 · Parcours</div>
+  <div class="section-name">Inscription de l'enfant</div>
+  <p class="section-desc">Même structure que la référence : une question par écran, une barre de progression fine et un bouton « Suivant » à contour. L'enfant donne son prénom, son âge, son instrument, son niveau et ses goûts, choisit ses images secrètes, puis un parent valide le compte. À la fin, il reçoit son code élève : le professeur s'en sert pour l'ajouter à sa classe (l'enfant ne rejoint jamais une classe lui-même).</p>
+
+  <div class="frames">
+    <!-- 2.1 Prénom -->
+    <div>
+      <div class="frame-label"><b>2.1 Ton prénom</b><i>Prénom seul + avatar, jamais de photo</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">1 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Comment<br>t'appelles-tu ?</h2>
+        <p class="t-cap muted px mt-8">Ton prénom seulement, pas ton nom de famille.</p>
+        <div class="px mt-24"><div class="search" style="height:56px;border:2px solid var(--teal-600);color:var(--ink-900);font-size:18px">Léa<span style="display:inline-block;width:2px;height:24px;background:var(--teal-600);margin-left:-8px"></span></div></div>
+        <div class="t-label px mt-32">Choisis ton avatar</div>
+        <div class="px mt-16" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;justify-items:center">
+          <div class="avatar lg a-mint" style="color:var(--teal-600);outline:3px solid var(--teal-600);outline-offset:3px"><svg class="icon" style="width:30px;height:30px"><use href="#i-leaf"/></svg></div>
+          <div class="avatar lg a-peach" style="color:var(--wood-500)"><svg class="icon" style="width:30px;height:30px"><use href="#i-fish"/></svg></div>
+          <div class="avatar lg a-pink" style="color:#D86A78"><svg class="icon" style="width:30px;height:30px"><use href="#i-heart"/></svg></div>
+          <div class="avatar lg a-sand" style="color:#E3A93B"><svg class="icon" style="width:30px;height:30px"><use href="#i-sun"/></svg></div>
+          <div class="avatar lg a-lilac" style="color:#7C6CC4"><svg class="icon" style="width:30px;height:30px"><use href="#i-moon"/></svg></div>
+          <div class="avatar lg a-mint" style="color:var(--teal-700)"><svg class="icon" style="width:30px;height:30px"><use href="#i-music"/></svg></div>
+          <div class="avatar lg a-sand" style="color:#E3A93B"><svg class="icon" style="width:30px;height:30px"><use href="#i-star"/></svg></div>
+          <div class="avatar lg a-grey" style="color:#8FA3A3"><svg class="icon" style="width:30px;height:30px"><use href="#i-cloud"/></svg></div>
+        </div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:14%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.2 Âge -->
+    <div>
+      <div class="frame-label"><b>2.2 Ton âge</b><i>Adapte les consignes, la durée et la voix</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">2 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Quel âge<br>as-tu ?</h2>
+        <div class="px mt-32" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">5</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">6</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">7</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:22px;background:var(--mint-300);border-color:var(--mint-300);color:var(--teal-900);box-shadow:0 10px 24px rgba(35,131,125,.18)">8</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">9</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">10</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">11</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:20px">12</div>
+          <div class="answer" style="height:64px;border-radius:999px;font-size:16px">13 et +</div>
+        </div>
+        <div class="px mt-24"><div class="tile a-sand row gap-12" style="padding:12px 14px;align-items:flex-start"><svg class="icon sm" style="color:#C98A1E"><use href="#i-heart"/></svg><span class="t-cap">On adapte les exercices à ton âge. Un parent validera ton compte à la fin.</span></div></div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:28%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.3 Instrument -->
+    <div>
+      <div class="frame-label"><b>2.3 Ton instrument</b><i>Carrousel ; dernière carte « Pas encore d'instrument »</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">3 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Quel instrument<br>joues-tu ?</h2>
+        <div style="position:relative;height:350px;margin-top:16px">
+          <div class="arch a-peach" style="position:absolute;left:-92px;top:40px;width:120px;height:280px;opacity:.9"></div>
+          <div class="arch a-mint" style="position:absolute;left:50%;transform:translateX(-50%);top:20px;width:200px;height:310px">
+            <svg class="ill" style="position:absolute;left:50%;top:-10px;transform:translateX(-50%) rotate(-28deg);height:310px;width:132px;color:var(--teal-700)"><use href="#ill-violin"/></svg>
+            <svg class="ill" style="position:absolute;left:40px;top:6px;transform:rotate(38deg);height:300px;width:22px;color:var(--teal-700)"><use href="#ill-bow"/></svg>
+          </div>
+          <div class="arch a-pink" style="position:absolute;right:-92px;top:40px;width:120px;height:280px;opacity:.9"></div>
+        </div>
+        <div class="center t-h2">Violon</div>
+        <div class="row gap-8 mt-8" style="justify-content:center"><span class="chip soft">Cordes</span><span class="chip soft">Clé de sol</span></div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:43%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.4 Niveau -->
+    <div>
+      <div class="frame-label"><b>2.4 Ton niveau</b><i>Pastilles verticales, comme la référence</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--mint-100),#fff 30%,#fff 70%,var(--mint-100))">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn" style="background:#fff"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">4 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Où en es-tu<br>en musique ?</h2>
+        <div class="px col gap-12" style="margin-top:40px">
+          <div class="level">Éveil<small>Je découvre (5-7 ans)</small></div>
+          <div class="level on">Initiation<small>Je commence à lire les notes</small></div>
+          <div class="level">Cycle 1<small>Je lis déjà la musique</small></div>
+          <div class="level" style="font-size:15px;color:var(--teal-600)">Je ne sais pas → petit test de 5 min</div>
+        </div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:57%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.5 Goûts -->
+    <div>
+      <div class="frame-label"><b>2.5 Ce que tu aimes</b><i>Facultatif · chips à contour, sélection menthe</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap teal" style="text-decoration:underline;text-underline-offset:3px">Passer</span><span class="t-cap muted">5 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Qu'est-ce que<br>tu aimes ?</h2>
+        <p class="t-cap muted px mt-8">Choisis autant que tu veux.</p>
+        <div class="px chips mt-24">
+          <span class="chip on">Chansons</span><span class="chip">Comptines</span><span class="chip on">Rythme</span>
+          <span class="chip">Piano</span><span class="chip on">Jeux d'écoute</span><span class="chip">Chant</span>
+          <span class="chip">Classique</span><span class="chip on">Musiques de films</span><span class="chip">Percussions</span>
+          <span class="chip">Danse</span><span class="chip">Musiques du monde</span><span class="chip on">Lire les notes</span>
+        </div>
+        <div class="px mt-32">
+          <div class="t-label">Je lis les notes en…</div>
+          <div class="seg mt-12"><span class="on">Do Ré Mi</span><span>C D E</span></div>
+        </div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:71%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.6 Images secrètes -->
+    <div>
+      <div class="frame-label"><b>2.6 Tes images secrètes</b><i>Le « mot de passe » de l'enfant : 3 images sur 9</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">6 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Choisis tes 3<br>images secrètes</h2>
+        <p class="t-cap muted px mt-8">C'est ton mot de passe : retiens-les et garde-les pour toi !</p>
+        <div class="px mt-24" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+          <div class="tile a-sand" style="position:relative;height:84px;display:grid;place-items:center;color:#E3A93B;outline:3px solid var(--teal-600);outline-offset:2px"><svg class="icon" style="width:38px;height:38px"><use href="#i-sun"/></svg><span class="avatar" style="position:absolute;top:-10px;right:-10px;width:24px;height:24px;font-size:11px;background:var(--teal-600);color:#fff">1</span></div>
+          <div class="tile a-lilac" style="height:84px;display:grid;place-items:center;color:#7C6CC4"><svg class="icon" style="width:38px;height:38px"><use href="#i-moon"/></svg></div>
+          <div class="tile a-pink" style="height:84px;display:grid;place-items:center;color:#D86A78"><svg class="icon" style="width:38px;height:38px"><use href="#i-heart"/></svg></div>
+          <div class="tile a-mint" style="height:84px;display:grid;place-items:center;color:var(--teal-600)"><svg class="icon" style="width:38px;height:38px"><use href="#i-leaf"/></svg></div>
+          <div class="tile a-peach" style="position:relative;height:84px;display:grid;place-items:center;color:var(--wood-500);outline:3px solid var(--teal-600);outline-offset:2px"><svg class="icon" style="width:38px;height:38px"><use href="#i-fish"/></svg><span class="avatar" style="position:absolute;top:-10px;right:-10px;width:24px;height:24px;font-size:11px;background:var(--teal-600);color:#fff">2</span></div>
+          <div class="tile a-grey" style="height:84px;display:grid;place-items:center;color:#8FA3A3"><svg class="icon" style="width:38px;height:38px"><use href="#i-cloud"/></svg></div>
+          <div class="tile a-mint" style="height:84px;display:grid;place-items:center;color:var(--teal-700)"><svg class="icon" style="width:38px;height:38px"><use href="#i-music"/></svg></div>
+          <div class="tile a-sand" style="height:84px;display:grid;place-items:center;color:#E3A93B"><svg class="icon" style="width:38px;height:38px"><use href="#i-star"/></svg></div>
+          <div class="tile a-pink" style="height:84px;display:grid;place-items:center;color:#D86A78"><svg class="icon" style="width:38px;height:38px"><use href="#i-gift"/></svg></div>
+        </div>
+        <div class="bottom col gap-24" style="align-items:center">
+          <div class="progress"><i style="width:86%"></i></div>
+          <button class="btn btn-outline">Suivant</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.7 Validation parent -->
+    <div>
+      <div class="frame-label"><b>2.7 Un parent valide</b><i>Consentement parental (moins de 15 ans)</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"></div><span class="t-cap muted">7 / 7</span></div>
+        <h2 class="t-h1 px mt-8">Un parent valide<br>ton compte</h2>
+        <p class="t-body muted px mt-8">Donne le téléphone à un adulte pour cette étape.</p>
+        <div class="px mt-24">
+          <div class="t-cap muted">E-mail d'un parent</div>
+          <div class="search mt-8" style="height:52px;border:2px solid var(--teal-600);color:var(--ink-900);font-size:15px">maman.lea@exemple.fr</div>
+          <div class="row gap-12 mt-16" style="align-items:flex-start">
+            <span style="width:22px;height:22px;border-radius:6px;background:var(--teal-600);display:grid;place-items:center;color:#fff;flex:none"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></span>
+            <span class="t-cap">Je suis le parent ou le responsable légal et j'accepte les conditions d'utilisation.</span>
+          </div>
+        </div>
+        <div class="px mt-16">
+          <div class="list-row"><div class="avatar sm a-mint" style="color:var(--teal-700)"><svg class="icon sm"><use href="#i-check"/></svg></div><div class="meta"><b>Valide le compte</b><span>Lien reçu par e-mail, valable 7 jours</span></div></div>
+          <div class="list-row"><div class="avatar sm a-peach" style="color:var(--wood-500)"><svg class="icon sm"><use href="#i-lock"/></svg></div><div class="meta"><b>Aide en cas d'oubli</b><span>Retrouve le code, change les images</span></div></div>
+          <div class="list-row"><div class="avatar sm a-pink" style="color:#C66B74"><svg class="icon sm"><use href="#i-bell"/></svg></div><div class="meta"><b>Suit les progrès</b><span>Résumé de la semaine (facultatif)</span></div></div>
+        </div>
+        <div class="px bottom col gap-16" style="align-items:center">
+          <div class="progress"><i style="width:100%"></i></div>
+          <button class="btn btn-primary btn-block">Créer mon compte</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.8 Compte créé -->
+    <div>
+      <div class="frame-label"><b>2.8 Compte créé</b><i>Le code élève sert au professeur pour ajouter l'enfant</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--mint-200),#fff 45%)">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="center mt-24"><svg class="ill mx-auto" style="height:116px;width:100px;color:var(--teal-600)"><use href="#mascot"/></svg></div>
+        <h2 class="t-display center mt-16">Bienvenue Léa !</h2>
+        <p class="t-body muted center px mt-8">Ton compte est prêt.</p>
+        <div class="px mt-24">
+          <div class="card center" style="padding:20px">
+            <div class="t-cap muted">Ton code élève</div>
+            <div style="font-size:28px;font-weight:600;letter-spacing:.16em;color:var(--teal-700);margin-top:4px">LEA-4821</div>
+            <div class="row gap-16 mt-16" style="justify-content:center">
+              <div style="width:84px;height:84px;border-radius:14px;background:var(--mint-100);display:grid;place-items:center;color:var(--ink-900);flex:none"><svg class="icon" style="width:60px;height:60px"><use href="#i-qr"/></svg></div>
+              <p class="t-cap" style="text-align:left;max-width:160px">Montre-le à ton professeur : c'est lui qui t'ajoute à sa classe.</p>
+            </div>
+          </div>
+        </div>
+        <div class="px bottom col gap-12">
+          <button class="btn btn-primary btn-block">Commencer</button>
+          <p class="t-cap muted center">Ton parent a reçu ce code par e-mail.</p>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 2.4 Son & calibration -->
+    <div>
+      <div class="frame-label"><b>2.9 Son et calibration</b><i>Avant le 1er exercice de rythme, avec ou sans compte</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px mt-16">
+          <div class="tile a-sand row gap-12" style="padding:12px 14px"><svg class="icon" style="color:#C98A1E"><use href="#i-speaker"/></svg><span class="t-cap">Ton téléphone n'est pas en silencieux ? Monte le son !</span></div>
+          <h2 class="t-h1 mt-24">Tape sur le tambour en même temps que le clic</h2>
+        </div>
+        <div class="row gap-8 mt-24" style="justify-content:center">
+          <i style="width:14px;height:14px;border-radius:50%;background:var(--teal-600)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--teal-600)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--teal-600)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--teal-600)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--teal-600)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--ink-300)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--ink-300)"></i><i style="width:14px;height:14px;border-radius:50%;background:var(--ink-300)"></i>
+        </div>
+        <div class="pad mx-auto mt-32" style="width:230px;height:230px;background:var(--mint-200);color:var(--teal-700)">
+          <div style="width:96px;height:96px;border-radius:50%;background:var(--teal-600);display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px;box-shadow:0 12px 28px rgba(35,131,125,.35)">TAP</div>
+        </div>
+        <div class="row gap-8 mt-24" style="justify-content:center"><span class="chip on"><svg class="icon sm"><use href="#i-speaker"/></svg>Haut-parleur</span><span class="chip">Casque</span></div>
+        <div class="bottom center t-cap muted">5 / 8 frappes · tu es très régulier !</div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 APPRENDRE ======================= -->
+<section class="section" id="flow3">
+  <div class="section-title">03 · Parcours</div>
+  <div class="section-name">Apprendre : accueil, cours, ateliers</div>
+  <p class="section-desc">Trois espaces, trois règles. <b>Cours</b> : des modules (solfège, piano, guitare, clarinette…) ; chacun est une feuille de route à gravir du bas vers le haut, sans sauter d'étape. Chaque étape = un cours à lire, puis un quiz de 10 questions : il faut au moins 7/10, soit 3,5 étoiles sur 5, pour débloquer l'étape suivante. <b>Ateliers</b> : libres, sans ordre ni verrou. <b>Classes</b> : le professeur donne les exercices, sous la forme qu'il veut.</p>
+
+  <div class="frames">
+    <div>
+      <div class="frame-label"><b>3.1 Accueil connecté</b><i>Reprendre sa route, devoirs de la classe</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="px row between mt-8">
+          <div><div class="t-cap muted">Bonjour</div><div class="t-h1">Léa</div></div>
+          <div class="row gap-8"><span class="chip soft" style="color:#E07A3F"><svg class="icon" style="width:18px;height:18px"><use href="#i-flame"/></svg>5 jours</span><div class="avatar a-mint">L</div></div>
+        </div>
+        <div class="px mt-16">
+          <div class="tile row gap-12" style="background:var(--teal-600);color:#fff;padding:14px 16px">
+            <div class="grow"><div class="badge-live">En direct</div><div class="t-label mt-8">Quiz du jeudi · M. Martin</div></div>
+            <button class="btn" style="height:38px;padding:0 16px;border-radius:999px;background:#fff;color:var(--teal-700)">Rejoindre</button>
+          </div>
+        </div>
+        <div class="px mt-16">
+          <div class="card row gap-16" style="padding:14px">
+            <div class="arch a-pink" style="width:64px;height:96px;flex:none;display:grid;place-items:center"><svg class="ill" style="height:40px;width:56px;color:var(--teal-700)"><use href="#ill-staff"/></svg></div>
+            <div class="grow"><div class="t-cap muted">Continuer ma route</div><div class="t-h2">La blanche et la ronde</div><div class="t-cap muted">Solfège · étape 7 sur 24</div><div class="progress wide mt-8"><i style="width:29%"></i></div></div>
+            <div class="icon-btn" style="background:var(--teal-600);color:#fff"><svg class="icon"><use href="#i-play"/></svg></div>
+          </div>
+        </div>
+        <div class="px row between mt-24"><div class="t-h2">Devoirs de ma classe</div><span class="t-cap teal">Tout voir</span></div>
+        <div class="px">
+          <div class="list-row"><div class="avatar a-pink"><svg class="icon" style="color:#C66B74"><use href="#i-music"/></svg></div><div class="meta"><b>Clapback · carte 2</b><span>Lignes 1 à 5</span></div><span class="chip soft" style="height:26px;font-size:11px">Reste 2 jours</span></div>
+          <div class="list-row"><div class="avatar a-peach"><svg class="icon" style="color:var(--wood-500)"><use href="#i-mic"/></svg></div><div class="meta"><b>Chanter Frère Jacques</b><span>Enregistrement</span></div><span class="chip soft" style="height:26px;font-size:11px">Lundi</span></div>
+        </div>
+        <div class="tabbar"><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.2 Cours · les modules</b><i>Grille d'arches (référence « Music Course »)</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="px mt-8 row between">
+          <div><div class="t-cap muted">Apprendre</div><div class="t-h1">Les modules</div></div>
+          <div class="row gap-8"><span class="chip soft" style="color:#C98A1E"><svg class="icon" style="width:16px;height:16px;color:#F2B544"><use href="#i-star"/></svg>23,5</span><div class="icon-btn"><svg class="icon"><use href="#i-search"/></svg></div></div>
+        </div>
+        <div class="px" style="display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;margin-top:32px">
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-pink" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:56px;width:82px;color:var(--teal-700)"><use href="#ill-staff"/></svg></div>
+            <div class="t-label mt-8">Solfège</div>
+            <div class="t-cap muted">Étape 7 / 24</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:29%;background:var(--teal-600)"></i></div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-peach" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:44px;width:78px;color:var(--teal-700)"><use href="#ill-piano"/></svg></div>
+            <div class="t-label mt-8">Piano</div>
+            <div class="t-cap muted">Étape 3 / 20</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:15%;background:var(--teal-600)"></i></div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-mint" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(0deg);height:112px;width:52px;color:var(--teal-700)"><use href="#ill-guitar"/></svg></div>
+            <div class="t-label mt-8">Guitare</div>
+            <div class="t-cap muted">Commencer</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:0%;background:var(--teal-600)"></i></div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-lilac" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(28deg);height:116px;width:26px;color:var(--teal-700)"><use href="#ill-clarinet"/></svg></div>
+            <div class="t-label mt-8">Clarinette</div>
+            <div class="t-cap muted">Commencer</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:0%;background:var(--teal-600)"></i></div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-sand" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-18deg);height:108px;width:48px;color:var(--teal-700)"><use href="#ill-violin"/></svg></div>
+            <div class="t-label mt-8">Violon</div>
+            <div class="t-cap muted">Commencer</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:0%;background:var(--teal-600)"></i></div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-grey" style="width:124px;height:96px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(24deg);height:112px;width:22px;color:var(--teal-700)"><use href="#ill-recorder"/></svg></div>
+            <div class="t-label mt-8">Flûte à bec</div>
+            <div class="t-cap muted">Commencer</div>
+            <div class="progress" style="width:96px;margin-top:6px"><i style="width:0%;background:var(--teal-600)"></i></div>
+          </div>
+        </div>
+        <div class="tabbar"><div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.3 Feuille de route · Solfège</b><i>Du bas vers le haut, sans sauter d'étape</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar">
+          <div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div>
+          <div class="grow"><div class="t-h2">Solfège</div><div class="t-cap muted">Initiation · étape 7 sur 24</div></div>
+          <span class="chip soft" style="color:#C98A1E"><svg class="icon" style="width:16px;height:16px;color:#F2B544"><use href="#i-star"/></svg>23,5</span>
+        </div>
+        <div class="px mt-8"><div class="tile a-sand row gap-12" style="padding:10px 14px"><svg class="icon" style="width:18px;height:18px;color:#C98A1E"><use href="#i-star"/></svg><span class="t-cap">Lis le cours, puis réussis le quiz : <b>7/10</b> minimum (3,5 ★) pour monter d'une étape.</span></div></div>
+        <div style="position:relative;flex:1;margin-bottom:84px;overflow:hidden">
+          <svg style="position:absolute;left:0;top:0" width="360" height="490" viewBox="0 0 360 490">
+            <path d="M180 222 C180 172 110 172 110 122 C110 81 210 81 210 40 C210 10 190 0 190 -30" fill="none" stroke="var(--ink-300)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+            <path d="M150 418 C150 373 270 373 270 328 C270 275 180 275 180 222" fill="none" stroke="var(--mint-300)" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;left:210px;top:40px;transform:translate(-50%,-50%)"><div class="avatar" style="width:52px;height:52px;background:var(--ink-100);color:#9AA5A5;border:2px solid #fff;box-shadow:0 0 0 1px var(--ink-300)"><svg class="icon"><use href="#i-lock"/></svg></div></div><div style="position:absolute;left:246px;top:40px;transform:translateY(-50%);text-align:left;max-width:120px"><div class="t-label" style="font-size:13px">9 · Do Ré Mi</div><div class="t-cap muted">sur la portée</div></div>
+          <div style="position:absolute;left:110px;top:122px;transform:translate(-50%,-50%)"><div class="avatar" style="width:52px;height:52px;background:var(--ink-100);color:#9AA5A5;border:2px solid #fff;box-shadow:0 0 0 1px var(--ink-300)"><svg class="icon"><use href="#i-lock"/></svg></div></div><div style="position:absolute;left:148px;top:122px;transform:translateY(-50%);text-align:left;max-width:120px"><div class="t-label" style="font-size:13px">8 · Les silences</div><div class="t-cap muted">Verrouillée</div></div>
+          <svg class="ill" style="position:absolute;left:232px;top:158px;height:62px;width:54px;color:var(--teal-600)"><use href="#mascot"/></svg>
+          <div style="position:absolute;left:180px;top:222px;transform:translate(-50%,-50%)"><div class="avatar" style="width:76px;height:76px;background:var(--teal-600);color:#fff;box-shadow:0 0 0 10px rgba(35,131,125,.15)"><svg class="icon" style="width:30px;height:30px"><use href="#i-play"/></svg></div></div>
+          <div style="position:absolute;right:232px;top:222px;transform:translateY(-50%);text-align:right;width:112px"><div class="t-label" style="font-size:13px">7 · La blanche et la ronde</div><div class="t-cap teal">À toi !</div></div>
+          <div style="position:absolute;left:270px;top:328px;transform:translate(-50%,-50%)"><div class="avatar" style="width:56px;height:56px;background:var(--mint-300);color:var(--teal-700)"><svg class="icon"><use href="#i-check"/></svg></div></div><div style="position:absolute;left:270px;top:362px;transform:translateX(-50%)"><span class="stars"><span><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg></span><span class="on" style="width:80%"><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg></span></span></div><div style="position:absolute;right:128px;top:328px;transform:translateY(-50%);text-align:right;max-width:120px"><div class="t-label" style="font-size:13px">6 · La noire</div><div class="t-cap muted">8/10</div></div>
+          <div style="position:absolute;left:150px;top:418px;transform:translate(-50%,-50%)"><div class="avatar" style="width:56px;height:56px;background:var(--mint-300);color:var(--teal-700)"><svg class="icon"><use href="#i-check"/></svg></div></div><div style="position:absolute;left:150px;top:452px;transform:translateX(-50%)"><span class="stars"><span><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg></span><span class="on" style="width:90%"><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg><svg style="width:12px;height:12px"><use href="#i-star"/></svg></span></span></div><div style="position:absolute;left:190px;top:418px;transform:translateY(-50%);text-align:left;max-width:120px"><div class="t-label" style="font-size:13px">5 · Le temps</div><div class="t-cap muted">9/10</div></div>
+        </div>
+        <div class="tabbar"><div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.4 Étape 7 · le cours</b><i>Leçon courte à lire et à écouter</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:100%"></i></div><span class="t-cap muted">4/4</span></div>
+        <div class="px mt-8"><span class="chip soft">Solfège · étape 7 · le cours</span><h2 class="t-h1 mt-12">La blanche et la ronde</h2></div>
+        <div class="px mt-16"><div class="card row" style="padding:12px 8px;justify-content:space-around;align-items:flex-end">
+          
+            <div class="col gap-8" style="align-items:center;padding:12px 10px;border-radius:16px;">
+              <svg style="height:54px;width:22px;color:var(--ink-900)"><use href="#n-q"/></svg>
+              <div class="t-label">Noire</div><div class="row gap-4" style="justify-content:center"><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i></div><div class="t-cap muted">1 temps</div>
+            </div>
+            <div class="col gap-8" style="align-items:center;padding:12px 10px;border-radius:16px;background:var(--mint-100);outline:2px solid var(--mint-300)">
+              <svg style="height:54px;width:22px;color:var(--ink-900)"><use href="#n-h"/></svg>
+              <div class="t-label">Blanche</div><div class="row gap-4" style="justify-content:center"><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i></div><div class="t-cap muted">2 temps</div>
+            </div>
+            <div class="col gap-8" style="align-items:center;padding:12px 10px;border-radius:16px;">
+              <svg style="height:54px;width:22px;color:var(--ink-900)"><use href="#n-w"/></svg>
+              <div class="t-label">Ronde</div><div class="row gap-4" style="justify-content:center"><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--teal-600)"></i></div><div class="t-cap muted">4 temps</div>
+            </div>
+        </div></div>
+        <p class="t-body px mt-16">La blanche est creuse, avec une hampe : elle dure <b>2 temps</b>. La ronde n'a pas de hampe : elle dure <b>4 temps</b>.</p>
+        <div class="px mt-16"><button class="btn btn-soft btn-block"><svg class="icon"><use href="#i-play"/></svg>Écouter et compter avec moi</button></div>
+        <div class="px mt-16"><div class="tile a-mint row gap-12" style="padding:10px 14px"><svg class="ill" style="height:40px;width:34px;color:var(--teal-600);flex:none"><use href="#mascot"/></svg><span class="t-cap">Astuce : 1 ronde = 2 blanches = 4 noires.</span></div></div>
+        <div class="px bottom row gap-12"><button class="btn btn-outline" style="padding:0 18px">Retour</button><button class="btn btn-primary grow">Je passe le quiz</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.5 Étape 7 · le quiz</b><i>10 questions sur le cours qu'il vient de lire</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:55%"></i></div><span class="t-cap muted">6/10</span></div>
+        <div class="px row gap-8 mt-8"><span class="chip soft">Quiz · étape 7</span><span class="chip" style="border-color:transparent;background:var(--sand-200);color:#8A5E10">7/10 pour passer</span></div>
+        <div class="px row gap-4 mt-16"><i style="flex:1;height:8px;border-radius:4px;background:var(--success)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--success)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--error)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--success)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--success)"></i><i style="flex:1;height:8px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 2px var(--teal-600)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--ink-100)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--ink-100)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--ink-100)"></i><i style="flex:1;height:8px;border-radius:4px;background:var(--ink-100)"></i></div>
+        <h2 class="t-h1 center px mt-32">Quelle note dure<br>4 temps ?</h2>
+        <div class="px mt-24" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="answer" style="height:118px"><svg style="height:60px;width:24px;color:var(--ink-900)"><use href="#n-q"/></svg></div><div class="answer" style="height:118px"><svg style="height:60px;width:24px;color:var(--ink-900)"><use href="#n-h"/></svg></div><div class="answer on" style="height:118px"><svg style="height:60px;width:24px;color:var(--ink-900)"><use href="#n-w"/></svg></div><div class="answer" style="height:118px"><svg style="height:60px;width:48px;color:var(--ink-900)"><use href="#n-8"/></svg></div></div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Valider</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.6 Quiz réussi</b><i>7/10 ou plus : l'étape suivante se débloque</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--mint-200),#fff 50%)">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="center mt-24"><svg class="ill mx-auto" style="height:110px;width:96px;color:var(--teal-600)"><use href="#mascot"/></svg></div>
+        <h2 class="t-display center mt-12">Étape réussie !</h2>
+        <div class="center mt-16" style="font-size:46px;font-weight:600;color:var(--teal-700);line-height:1">8<span style="font-size:22px;color:var(--ink-600)">/10</span></div>
+        <div class="center mt-12"><span class="stars"><span><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg></span><span class="on" style="width:80%"><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg></span></span></div>
+        <div class="t-cap muted center mt-8">4 étoiles sur 5</div>
+        <div class="px mt-24"><div class="card row gap-12" style="padding:14px"><div class="avatar a-mint" style="color:var(--teal-700)">8</div><div class="grow"><div class="t-cap teal">Débloquée !</div><div class="t-label">Étape 8 · Les silences</div></div><svg class="icon"><use href="#i-chev"/></svg></div></div>
+        <div class="px bottom col gap-8" style="align-items:center"><button class="btn btn-primary btn-block">Continuer la route</button><button class="btn btn-ghost">Revoir mes 2 erreurs</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.7 Pas encore</b><i>Moins de 7/10 : relire le cours ou refaire le quiz</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--peach-200),#fff 50%)">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="center mt-24"><svg class="ill mx-auto" style="height:110px;width:96px;color:var(--teal-600)"><use href="#mascot"/></svg></div>
+        <h2 class="t-display center mt-12">Presque !</h2>
+        <div class="center mt-16" style="font-size:46px;font-weight:600;color:var(--teal-700);line-height:1">6<span style="font-size:22px;color:var(--ink-600)">/10</span></div>
+        <div class="center mt-12"><span class="stars"><span><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg></span><span class="on" style="width:60%"><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg><svg style="width:32px;height:32px"><use href="#i-star"/></svg></span></span></div>
+        <div class="t-cap muted center mt-8">3 étoiles sur 5</div>
+        <div class="px mt-24"><div class="tile a-sand" style="padding:14px 16px"><div class="t-label">Il faut 7/10 (3,5 étoiles) pour passer à l'étape 8.</div><div class="t-cap muted mt-8">À revoir : la ronde (questions 3 et 7).</div></div></div>
+        <div class="px bottom col gap-8"><button class="btn btn-primary btn-block">Relire le cours</button><button class="btn btn-soft btn-block">Refaire le quiz</button><p class="t-cap muted center mt-8">De nouvelles questions à chaque essai.</p></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.8 Ateliers</b><i>Libres : aucun verrou, aucun ordre imposé</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="px mt-8 row between" style="align-items:flex-start">
+          <div><div class="t-h1">Ateliers</div><div class="t-cap muted" style="max-width:220px">Libre : choisis l'exercice que tu veux, quand tu veux.</div></div>
+          <div class="icon-btn"><svg class="icon"><use href="#i-search"/></svg></div>
+        </div>
+        <div class="px row gap-8 mt-16"><span class="chip on">Tous</span><span class="chip">Oreille</span><span class="chip">Rythme</span><span class="chip">Lecture</span></div>
+        <div class="px" style="display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;margin-top:28px">
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-peach" style="width:124px;height:84px"><svg class="ill" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:40px;width:72px;color:var(--teal-700)"><use href="#ill-piano"/></svg></div>
+            <div class="t-label mt-8">Intervalles</div><div class="t-cap muted">Oreille · 6 jeux</div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-sand" style="width:124px;height:84px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(0deg);height:90px;width:64px;color:var(--wood-500)"><use href="#ill-conga"/></svg></div>
+            <div class="t-label mt-8">Rythme et clapback</div><div class="t-cap muted">Rythme · 5 jeux</div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-mint" style="width:124px;height:84px"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(0deg);height:100px;width:46px;color:var(--teal-700)"><use href="#ill-guitar"/></svg></div>
+            <div class="t-label mt-8">Accords</div><div class="t-cap muted">Oreille · 4 jeux</div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-pink" style="width:124px;height:84px"><svg class="ill" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:50px;width:74px;color:var(--teal-700)"><use href="#ill-staff"/></svg></div>
+            <div class="t-label mt-8">Lecture de notes</div><div class="t-cap muted">Clés de sol et de fa</div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-lilac" style="width:124px;height:84px"><svg class="ill" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:42px;width:42px;color:#7C6CC4"><use href="#i-headphones"/></svg></div>
+            <div class="t-label mt-8">Notes à l'oreille</div><div class="t-cap muted">Oreille · 3 jeux</div>
+          </div>
+          
+          <div class="col" style="align-items:center">
+            <div class="arch a-grey" style="width:124px;height:84px"><div class="row gap-8" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--teal-700)"><svg style="height:34px;width:34px"><use href="#i-headphones"/></svg><svg style="height:46px;width:52px"><use href="#ill-staff"/></svg></div></div>
+            <div class="t-label mt-8">Dictée mélodique</div><div class="t-cap muted">Écrire ce qu'on entend</div>
+          </div>
+        </div>
+        <div class="tabbar"><div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.9 Atelier · Rythme et clapback</b><i>Tous les exercices ouverts, au choix</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div></div>
+        <div class="px row gap-16 mt-8">
+          <div class="arch a-sand" style="width:84px;height:104px;flex:none"><svg class="ill" style="position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(0deg);height:84px;width:60px;color:var(--wood-500)"><use href="#ill-conga"/></svg></div>
+          <div><div class="t-h1">Rythme et clapback</div><div class="t-cap muted mt-8">Tout est ouvert : pas d'étape, pas d'ordre à suivre.</div></div>
+        </div>
+        <div class="px mt-16"><div class="seg"><span>Facile</span><span class="on">Moyen</span><span>Difficile</span></div></div>
+        <div class="px mt-8">
+          <div class="list-row"><div class="avatar a-sand"><svg class="icon" style="color:var(--wood-500)"><use href="#i-music"/></svg></div><div class="meta"><b>Clapback une main</b><span>Tableau, cartes 1 à 15 · meilleur 9/10</span></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div>
+          <div class="list-row"><div class="avatar a-peach"><svg class="icon" style="color:var(--wood-500)"><use href="#i-users"/></svg></div><div class="meta"><b>Clapback deux mains</b><span>Cartes 10 à 15 · en paysage</span></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div>
+          <div class="list-row"><div class="avatar a-mint"><svg class="icon" style="color:var(--teal-700)"><use href="#i-music"/></svg></div><div class="meta"><b>Canons rythmiques</b><span>140 canons · 2 à 8 voix</span></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div>
+          <div class="list-row"><div class="avatar a-pink"><svg class="icon" style="color:#C66B74"><use href="#i-headphones"/></svg></div><div class="meta"><b>Dictée rythmique</b><span>Écoute, puis écris le rythme</span></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div>
+          <div class="list-row"><div class="avatar a-lilac"><svg class="icon" style="color:#7C6CC4"><use href="#i-book"/></svg></div><div class="meta"><b>Lecture rythmique</b><span>À vue, avec métronome</span></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div>
+        </div>
+        <div class="tabbar"><div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>3.10 Classe · Initiation 1</b><i>Le professeur choisit la forme des exercices</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-back"/></svg></div><div class="grow"><div class="t-h2">Initiation 1</div><div class="t-cap muted">M. Martin · 18 élèves</div></div></div>
+        <div class="px mt-8"><div class="tile a-mint row gap-12" style="padding:12px 14px"><div class="avatar sm" style="background:#fff;color:var(--teal-700)">M</div><div class="grow"><div class="t-label">Message de M. Martin</div><div class="t-cap muted">« Bravo pour jeudi ! Cette semaine : la blanche. »</div></div><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon" style="width:16px;height:16px"><use href="#i-play"/></svg></div></div></div>
+        <div class="px row between mt-24"><div class="t-h2">Exercices du professeur</div><span class="t-cap teal">Tout voir</span></div>
+        <div class="px">
+          <div class="list-row"><div class="avatar a-mint"><svg class="icon" style="color:var(--teal-700)"><use href="#i-clock"/></svg></div><div class="meta"><b>Quiz du jeudi</b><span>Quiz en direct · jeudi 17 h</span></div><span class="chip soft" style="height:26px;font-size:11px;">Bientôt</span></div>
+          <div class="list-row"><div class="avatar a-pink"><svg class="icon" style="color:#C66B74"><use href="#i-music"/></svg></div><div class="meta"><b>Clapback · carte 2</b><span>Devoir · lignes 1 à 5</span></div><span class="chip soft" style="height:26px;font-size:11px;">Reste 2 j</span></div>
+          <div class="list-row"><div class="avatar a-peach"><svg class="icon" style="color:var(--wood-500)"><use href="#i-mic"/></svg></div><div class="meta"><b>Chanter Frère Jacques</b><span>Enregistrement</span></div><span class="chip soft" style="height:26px;font-size:11px;">Lundi</span></div>
+          <div class="list-row"><div class="avatar a-lilac"><svg class="icon" style="color:#7C6CC4"><use href="#i-users"/></svg></div><div class="meta"><b>Les intervalles</b><span>Quiz d'équipe</span></div><span class="chip soft" style="height:26px;font-size:11px;">Vendredi</span></div>
+          <div class="list-row"><div class="avatar a-sand"><svg class="icon" style="color:#C98A1E"><use href="#i-book"/></svg></div><div class="meta"><b>Partition n° 4</b><span>Série d'atelier imposée</span></div><span class="chip soft" style="height:26px;font-size:11px;background:#E3F4EC;color:var(--success)">Corrigé 9/10</span></div>
+        </div>
+        <p class="t-cap muted px mt-12">Ton professeur choisit la forme : quiz en direct, devoir, enregistrement, quiz d'équipe ou série d'atelier.</p>
+        <div class="tabbar"><div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div><div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div><div class="tab on"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 EXERCICES ======================= -->
+<section class="section" id="flow4">
+  <div class="section-title">04 · Parcours</div>
+  <div class="section-name">Exercices : oreille, clapback, canon</div>
+  <p class="section-desc">Une question = écouter, répondre, recevoir un retour immédiat. Le clapback à deux mains se fait en paysage, sur deux zones tactiles. Le canon affiche le repère d'entrée de l'élève. En lecture de notes, l'élève écrit le nom de chaque note sous la portée (clé de sol ou clé de fa) ; en dictée mélodique, il pose sur une portée en clé de sol les notes qu'il entend.</p>
+
+  <div class="frames">
+    <!-- 4.1 Intervalles -->
+    <div>
+      <div class="frame-label"><b>4.1 Intervalles</b><i>Écouter → choisir → valider</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow"><i style="width:40%"></i></div><span class="t-cap muted">4/10</span></div>
+        <h2 class="t-h1 center mt-24 px">Quel intervalle<br>entends-tu ?</h2>
+        <div class="mx-auto mt-32" style="width:200px;height:200px;border-radius:50%;background:var(--mint-200);display:grid;place-items:center;box-shadow:0 0 0 18px var(--mint-100)">
+          <div style="width:104px;height:104px;border-radius:50%;background:var(--teal-600);display:grid;place-items:center;color:#fff;box-shadow:0 12px 28px rgba(35,131,125,.35)"><svg class="icon" style="width:44px;height:44px;margin-left:6px"><use href="#i-play"/></svg></div>
+        </div>
+        <div class="center mt-24"><button class="btn btn-ghost"><svg class="icon sm"><use href="#i-replay"/></svg>Réécouter (2)</button></div>
+        <div class="px mt-16" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="answer">Tierce majeure</div><div class="answer">Tierce mineure</div>
+          <div class="answer">Quarte juste</div><div class="answer on">Quinte juste</div>
+        </div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Valider</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 4.2 Résultat -->
+    <div>
+      <div class="frame-label"><b>4.2 Fin de série</b><i>Toujours positif, refaire ses erreurs</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--mint-200) 0%,#fff 55%)">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="row gap-8 mt-32" style="justify-content:center;align-items:flex-end;color:#F2B544">
+          <svg style="width:56px;height:56px"><use href="#i-star"/></svg><svg style="width:76px;height:76px"><use href="#i-star"/></svg><svg style="width:56px;height:56px;color:#fff"><use href="#i-star"/></svg>
+        </div>
+        <div class="center mt-16"><svg class="ill mx-auto" style="height:150px;width:130px;color:var(--teal-600)"><use href="#mascot"/></svg></div>
+        <h2 class="t-display center mt-16">Bravo Léa !</h2>
+        <p class="t-body muted center mt-8">Tu reconnais très bien la quinte.</p>
+        <div class="px row gap-12 mt-24">
+          <div class="tile a-mint grow center"><div class="t-h1">8/10</div><div class="t-cap muted">bonnes réponses</div></div>
+          <div class="tile a-sand grow center"><div class="t-h1">+24</div><div class="t-cap muted">notes gagnées</div></div>
+        </div>
+        <div class="px bottom col gap-12">
+          <button class="btn btn-outline btn-block" style="height:52px;border-radius:var(--r-md)">Refaire mes 2 erreurs</button>
+          <button class="btn btn-primary btn-block">Continuer</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 4.3 Clapback 1 main -->
+    <div>
+      <div class="frame-label"><b>4.3 Clapback · une main</b><i>Tableau métrorythmique, carte 2, ligne 4</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow"><i style="width:30%"></i></div><span class="t-cap muted">3/10</span></div>
+        <div class="px mt-12"><span class="chip soft">Écoute puis refrappe</span><h2 class="t-h1 mt-12">À toi de frapper !</h2></div>
+        <div class="px mt-16">
+          <div class="card">
+            <div class="row between t-cap muted"><span>2/4 · noire = 72</span><span>Carte 2 · ligne 4</span></div>
+            <div class="row mt-12" style="gap:14px;color:var(--ink-900);align-items:flex-end;height:60px">
+              <svg style="width:38px;height:56px"><use href="#n-8"/></svg><svg style="width:38px;height:56px"><use href="#n-8"/></svg>
+              <span style="width:2px;height:48px;background:var(--ink-900)"></span>
+              <svg style="width:20px;height:56px"><use href="#n-q"/></svg><svg style="width:20px;height:56px"><use href="#n-q"/></svg>
+              <span style="width:2px;height:48px;background:var(--ink-900)"></span>
+            </div>
+            <div class="timeline mt-16">
+              <i class="exp" style="left:8%"></i><i class="exp" style="left:22%"></i><i class="exp" style="left:36%"></i><i class="exp" style="left:50%"></i><i class="exp" style="left:68%"></i><i class="exp" style="left:88%"></i>
+              <i style="left:9%;background:var(--success)"></i><i style="left:21%;background:var(--success)"></i><i style="left:39%;background:var(--warning)"></i><i style="left:50%;background:var(--success)"></i>
+            </div>
+            <div class="row gap-12 mt-8 t-cap muted"><span class="row gap-4"><i style="width:8px;height:8px;border-radius:50%;background:var(--success)"></i>juste</span><span class="row gap-4"><i style="width:8px;height:8px;border-radius:50%;background:var(--warning)"></i>presque</span><span class="row gap-4"><i style="width:8px;height:8px;border-radius:50%;background:var(--error)"></i>à revoir</span></div>
+          </div>
+        </div>
+        <div class="pad mx-auto mt-24" style="width:240px;height:240px;background:var(--sand-200);color:var(--wood-500)">
+          <div style="width:110px;height:110px;border-radius:50%;background:var(--wood-500);display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px;box-shadow:0 12px 28px rgba(181,118,74,.35)">TAP</div>
+        </div>
+        <div class="bottom center t-cap muted">Garde le doigt appuyé pour les notes longues (mode tenue)</div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 4.4 Canon rythmique -->
+    <div>
+      <div class="frame-label"><b>4.4 Canon rythmique</b><i>L'app joue la voix 1, l'élève entre au repère 2</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="grow t-label">Canon n° 42</div><span class="chip soft">3 voix</span></div>
+        <div class="px mt-8">
+          <div class="row gap-8"><span class="chip" style="border-color:var(--ink-300)"><svg class="icon sm" style="color:var(--teal-700)"><use href="#i-speaker"/></svg>Voix 1 · piano</span><span class="chip on">Ta voix : 2</span></div>
+        </div>
+        <div class="px mt-16">
+          <div class="card">
+            <div class="row" style="gap:6px;align-items:flex-start">
+              <div class="col grow" style="gap:4px"><span class="t-cap teal" style="font-weight:600">1</span><div class="staff"></div></div>
+              <div class="col grow" style="gap:4px"><span class="t-cap" style="font-weight:600;color:#fff;background:var(--teal-600);border-radius:999px;width:22px;text-align:center">2</span><div class="staff" style="background-color:rgba(168,221,214,.35)"></div></div>
+              <div class="col grow" style="gap:4px"><span class="t-cap teal" style="font-weight:600">3</span><div class="staff"></div></div>
+            </div>
+            <div class="row between t-cap muted mt-8"><span>mes. 1-4</span><span>mes. 5-8</span><span>mes. 9-12</span></div>
+          </div>
+        </div>
+        <div class="center mt-24"><div class="t-cap muted">Tu entres dans</div><div style="font-size:64px;font-weight:600;color:var(--teal-600);line-height:1.1">3</div></div>
+        <div class="pad mx-auto mt-8" style="width:210px;height:210px;background:var(--mint-200);color:var(--teal-700)">
+          <div style="width:96px;height:96px;border-radius:50%;background:var(--teal-600);display:grid;place-items:center;color:#fff;font-weight:600;font-size:18px">TAP</div>
+        </div>
+        <div class="bottom center t-cap muted">Au dernier tour, arrête-toi sur le point d'orgue</div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 4.5 Clapback 2 mains (paysage) -->
+    <div>
+      <div class="frame-label"><b>4.5 Clapback · deux mains</b><i>Paysage · polyrythmie, carte 14 · étape 2/3</i></div>
+      <div class="phone landscape"><div class="screen bg-soft" style="flex-direction:row;padding:20px 24px;gap:20px">
+        <div class="pad" style="width:220px;height:220px;flex:none;align-self:center;background:var(--mint-200);color:var(--teal-700)">
+          <div class="col center" style="align-items:center"><div style="width:90px;height:90px;border-radius:50%;background:var(--teal-600);display:grid;place-items:center;color:#fff;font-weight:600">G</div><span class="t-cap mt-8" style="color:var(--teal-700);font-weight:500">Main gauche</span></div>
+        </div>
+        <div class="col grow" style="gap:12px">
+          <div class="row between"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><span class="chip soft">Étape 2/3 · ensemble à 60 %</span></div>
+          <div class="card" style="padding:12px 14px">
+            <div class="t-cap muted">2/4 · 3 contre 2</div>
+            <div class="row mt-8" style="gap:10px;color:#C2704A;height:44px;align-items:flex-end"><svg style="width:54px;height:48px"><use href="#n-3"/></svg><svg style="width:54px;height:48px"><use href="#n-3"/></svg><span class="t-cap" style="margin-left:auto;color:#C2704A">main droite</span></div>
+            <div style="height:2px;background:var(--ink-300);margin:6px 0"></div>
+            <div class="row" style="gap:16px;color:var(--teal-700);height:44px;align-items:flex-start"><svg style="width:36px;height:44px"><use href="#n-8d"/></svg><svg style="width:36px;height:44px"><use href="#n-8d"/></svg><span class="t-cap" style="margin-left:auto;color:var(--teal-700)">main gauche</span></div>
+          </div>
+          <div class="row gap-8 t-cap"><span class="chip soft" style="height:26px">Gauche 92 %</span><span class="chip soft" style="height:26px">Droite 84 %</span><span class="chip soft" style="height:26px">Ensemble 78 %</span></div>
+        </div>
+        <div class="pad" style="width:220px;height:220px;flex:none;align-self:center;background:var(--peach-200);color:#C2704A">
+          <div class="col center" style="align-items:center"><div style="width:90px;height:90px;border-radius:50%;background:#D98A5F;display:grid;place-items:center;color:#fff;font-weight:600">D</div><span class="t-cap mt-8" style="color:#C2704A;font-weight:500">Main droite</span></div>
+        </div>
+      </div></div>
+      <p class="note-annot">Hampes vers le haut = main droite (son aigu, à droite au casque) ; hampes vers le bas = main gauche (son grave, à gauche). Le micro n'est jamais proposé en mode deux mains.</p>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>4.6 Écris le nom des notes · clé de sol</b><i>Lire sur la portée, écrire sous chaque note</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:30%"></i></div><span class="t-cap muted">3/10</span></div>
+        <div class="px mt-8"><div class="seg"><span class="on">Clé de sol</span><span>Clé de fa</span></div></div>
+        <h2 class="t-h1 px mt-16">Écris le nom de chaque note</h2>
+        <div class="px mt-12"><div class="card" style="padding:10px 8px 12px">
+          <svg width="296" height="128" viewBox="0 0 296 128" style="display:block;overflow:visible"><line x1="4" x2="292" y1="36" y2="36" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="49" y2="49" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="62" y2="62" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="75" y2="75" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="88" y2="88" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="292" x2="292" y1="36" y2="88" stroke="var(--ink-900)" stroke-width="1.6"/><g transform="translate(2.625 13.25) scale(0.8125) translate(0 12)"><path d="M30 104 C22 104 22 92 30 92 C38 92 36 104 30 104 M30 98 L30 10 C30 2 42 4 40 16 C38 30 14 40 14 62 C14 80 44 82 44 64 C44 50 26 50 26 62" fill="none" stroke="var(--ink-900)" stroke-width="3.4" stroke-linecap="round"/></g><ellipse cx="96" cy="75" rx="8.58" ry="6.24" transform="rotate(-20 96 75)" fill="var(--ink-900)"/><rect x="102.722" y="30.800000000000004" width="1.8" height="44.199999999999996" fill="var(--ink-900)"/><ellipse cx="154" cy="88" rx="8.58" ry="6.24" transform="rotate(-20 154 88)" fill="var(--ink-900)"/><rect x="160.722" y="43.800000000000004" width="1.8" height="44.199999999999996" fill="var(--ink-900)"/><ellipse cx="212" cy="55.5" rx="8.58" ry="6.24" transform="rotate(-20 212 55.5)" fill="var(--teal-600)"/><rect x="203.47799999999998" y="55.5" width="1.8" height="44.199999999999996" fill="var(--teal-600)"/><ellipse cx="268" cy="68.5" rx="8.58" ry="6.24" transform="rotate(-20 268 68.5)" fill="var(--ink-900)"/><rect x="274.722" y="24.300000000000004" width="1.8" height="44.199999999999996" fill="var(--ink-900)"/></svg>
+          <div style="position:relative;height:44px;margin-top:6px"><div style="position:absolute;left:69px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--ink-300);background:#fff;">Sol</div><div style="position:absolute;left:127px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--ink-300);background:#fff;">Mi</div><div style="position:absolute;left:185px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:2px solid var(--teal-600);background:var(--mint-100);box-shadow:0 0 0 4px rgba(35,131,125,.12);"><span style="width:2px;height:22px;background:var(--teal-600)"></span></div><div style="position:absolute;left:241px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px dashed var(--ink-300);background:transparent;"></div></div>
+        </div></div>
+        <div class="px mt-16" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"><div class="answer" style="height:50px;font-size:16px;">Do</div><div class="answer" style="height:50px;font-size:16px;">Ré</div><div class="answer" style="height:50px;font-size:16px;">Mi</div><div class="answer" style="height:50px;font-size:16px;">Fa</div><div class="answer" style="height:50px;font-size:16px;">Sol</div><div class="answer" style="height:50px;font-size:16px;">La</div><div class="answer" style="height:50px;font-size:16px;">Si</div><div class="answer" style="height:50px;font-size:16px;font-size:13px;color:var(--ink-600);background:var(--ink-100);border-color:var(--ink-100)">Effacer</div></div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Valider</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>4.7 Écris le nom des notes · clé de fa</b><i>Correction note par note</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:70%"></i></div><span class="t-cap muted">7/10</span></div>
+        <div class="px mt-8"><div class="seg"><span>Clé de sol</span><span class="on">Clé de fa</span></div></div>
+        <h2 class="t-h1 px mt-16">3 notes justes sur 4</h2>
+        <div class="px mt-12"><div class="card" style="padding:10px 8px 12px">
+          <svg width="296" height="128" viewBox="0 0 296 128" style="display:block;overflow:visible"><line x1="4" x2="292" y1="36" y2="36" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="49" y2="49" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="62" y2="62" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="75" y2="75" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="88" y2="88" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="292" x2="292" y1="36" y2="88" stroke="var(--ink-900)" stroke-width="1.6"/><g transform="translate(12 36) scale(13)"><path d="M0.45 1 C0.35 0.05 2 -0.25 2.15 1.05 C2.3 2.4 1.15 3.35 0.05 3.95" fill="none" stroke="var(--ink-900)" stroke-width="0.28" stroke-linecap="round"/><circle cx="0.45" cy="1" r="0.36" fill="var(--ink-900)"/><circle cx="2.65" cy="0.5" r="0.17" fill="var(--ink-900)"/><circle cx="2.65" cy="1.5" r="0.17" fill="var(--ink-900)"/></g><ellipse cx="96" cy="49" rx="8.58" ry="6.24" transform="rotate(-20 96 49)" fill="var(--success)"/><rect x="87.47800000000001" y="49" width="1.8" height="44.199999999999996" fill="var(--success)"/><ellipse cx="154" cy="68.5" rx="8.58" ry="6.24" transform="rotate(-20 154 68.5)" fill="var(--success)"/><rect x="160.722" y="24.300000000000004" width="1.8" height="44.199999999999996" fill="var(--success)"/><ellipse cx="212" cy="81.5" rx="8.58" ry="6.24" transform="rotate(-20 212 81.5)" fill="var(--error)"/><rect x="218.722" y="37.300000000000004" width="1.8" height="44.199999999999996" fill="var(--error)"/><ellipse cx="268" cy="62" rx="8.58" ry="6.24" transform="rotate(-20 268 62)" fill="var(--success)"/><rect x="259.478" y="62" width="1.8" height="44.199999999999996" fill="var(--success)"/></svg>
+          <div style="position:relative;height:64px;margin-top:6px"><div style="position:absolute;left:69px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--success);background:#E3F4EC;color:var(--success);">Fa<svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></div><div style="position:absolute;left:127px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--success);background:#E3F4EC;color:var(--success);">Do<svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></div><div style="position:absolute;left:185px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--error);background:#FDECEC;color:var(--error);"><s>Si</s></div><div class="t-cap" style="position:absolute;left:185px;top:48px;width:54px;text-align:center;color:var(--success);font-weight:600">→ La</div><div style="position:absolute;left:241px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--success);background:#E3F4EC;color:var(--success);">Ré<svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></div></div>
+        </div></div>
+        <div class="px mt-16"><div class="tile a-sand row gap-12" style="padding:12px 14px;align-items:flex-start"><svg class="icon" style="width:18px;height:18px;color:#C98A1E;flex:none"><use href="#i-star"/></svg><span class="t-cap">Clé de fa : les deux points entourent la <b>4ᵉ ligne</b>, c'est le <b>Fa</b>. La ligne du bas est le Sol, donc l'interligne juste au-dessus… c'est le La !</span></div></div>
+        <div class="px mt-16"><button class="btn btn-soft btn-block"><svg class="icon"><use href="#i-play"/></svg>Écouter les 4 notes</button></div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Continuer</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>4.8 Dictée mélodique · clé de sol</b><i>Écouter, puis poser les notes sur la portée</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:25%"></i></div><span class="t-cap muted">2/8</span></div>
+        <div class="px row gap-8 mt-8"><span class="chip soft">Dictée mélodique</span><span class="chip soft">Do majeur · 4 notes</span></div>
+        <h2 class="t-h1 px mt-16">Écoute, puis écris la mélodie</h2>
+        <div class="px row gap-12 mt-16">
+          <div class="icon-btn" style="width:56px;height:56px;background:var(--teal-600);color:#fff;box-shadow:0 8px 20px rgba(35,131,125,.3)"><svg class="icon" style="width:26px;height:26px"><use href="#i-play"/></svg></div>
+          <div class="grow"><div class="t-label">Écouter la mélodie</div><div class="t-cap muted">Encore 2 écoutes</div></div>
+          <span class="chip" style="border-color:transparent;background:var(--sand-200);color:#8A5E10">1ʳᵉ note : Do</span>
+        </div>
+        <div class="px mt-16"><div class="card" style="padding:10px 8px 12px">
+          <div style="position:relative">
+            <svg width="296" height="134" viewBox="0 0 296 134" style="display:block;overflow:visible"><line x1="96" x2="96" y1="10" y2="114" stroke="var(--mint-300)" stroke-width="1.5" stroke-dasharray="3 4"/><line x1="154" x2="154" y1="10" y2="114" stroke="var(--mint-300)" stroke-width="1.5" stroke-dasharray="3 4"/><line x1="212" x2="212" y1="10" y2="114" stroke="var(--mint-300)" stroke-width="1.5" stroke-dasharray="3 4"/><line x1="268" x2="268" y1="10" y2="114" stroke="var(--mint-300)" stroke-width="1.5" stroke-dasharray="3 4"/><line x1="4" x2="292" y1="36" y2="36" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="49" y2="49" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="62" y2="62" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="75" y2="75" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="88" y2="88" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="292" x2="292" y1="36" y2="88" stroke="var(--ink-900)" stroke-width="1.6"/><g transform="translate(2.625 13.25) scale(0.8125) translate(0 12)"><path d="M30 104 C22 104 22 92 30 92 C38 92 36 104 30 104 M30 98 L30 10 C30 2 42 4 40 16 C38 30 14 40 14 62 C14 80 44 82 44 64 C44 50 26 50 26 62" fill="none" stroke="var(--ink-900)" stroke-width="3.4" stroke-linecap="round"/></g><line x1="82.42" x2="109.58" y1="101" y2="101" stroke="var(--ink-900)" stroke-width="1.2"/><ellipse cx="96" cy="101" rx="8.58" ry="6.24" transform="rotate(-20 96 101)" fill="#9AA5A5"/><rect x="102.722" y="56.800000000000004" width="1.8" height="44.199999999999996" fill="#9AA5A5"/><ellipse cx="154" cy="88" rx="8.58" ry="6.24" transform="rotate(-20 154 88)" fill="var(--teal-600)"/><rect x="160.722" y="43.800000000000004" width="1.8" height="44.199999999999996" fill="var(--teal-600)"/><ellipse cx="212" cy="75" rx="8.58" ry="6.24" transform="rotate(-20 212 75)" fill="var(--teal-600)"/><rect x="218.722" y="30.800000000000004" width="1.8" height="44.199999999999996" fill="var(--teal-600)"/><g opacity=".45"><ellipse cx="268" cy="62" rx="8.58" ry="6.24" transform="rotate(-20 268 62)" fill="var(--teal-600)"/><rect x="259.478" y="62" width="1.8" height="44.199999999999996" fill="var(--teal-600)"/></g></svg>
+            <div style="position:absolute;left:250px;top:8px;background:var(--teal-600);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px">Si ?</div>
+            <div class="t-cap muted" style="position:absolute;left:74px;top:116px;width:44px;text-align:center">donnée</div>
+          </div>
+          <p class="t-cap muted center mt-12">Touche la portée pour poser une note, glisse-la pour la monter ou la descendre.</p>
+        </div></div>
+        <div class="px row gap-8 mt-16">
+          <div class="seg grow"><span class="on">Noire</span><span>Blanche</span></div>
+          <div class="icon-btn" style="width:44px;height:44px;background:var(--mint-200);color:var(--teal-700)"><svg class="icon"><use href="#i-replay"/></svg></div>
+          <div class="icon-btn" style="width:44px;height:44px"><svg class="icon"><use href="#i-close"/></svg></div>
+        </div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Valider</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="frame-label"><b>4.9 Dictée mélodique · correction</b><i>Comparer sa version et la bonne mélodie</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+
+        <div class="topbar"><div class="icon-btn"><svg class="icon"><use href="#i-close"/></svg></div><div class="progress wide grow" style="width:auto"><i style="width:25%"></i></div><span class="t-cap muted">2/8</span></div>
+        <h2 class="t-h1 px mt-16">2 notes justes sur 3 !</h2>
+        <p class="t-cap muted px mt-8">La note grise était donnée. Le rythme est juste.</p>
+        <div class="px mt-16"><div class="card" style="padding:10px 8px 12px">
+          <svg width="296" height="128" viewBox="0 0 296 128" style="display:block;overflow:visible"><line x1="4" x2="292" y1="36" y2="36" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="49" y2="49" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="62" y2="62" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="75" y2="75" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="4" x2="292" y1="88" y2="88" stroke="var(--ink-900)" stroke-width="1.2"/><line x1="292" x2="292" y1="36" y2="88" stroke="var(--ink-900)" stroke-width="1.6"/><g transform="translate(2.625 13.25) scale(0.8125) translate(0 12)"><path d="M30 104 C22 104 22 92 30 92 C38 92 36 104 30 104 M30 98 L30 10 C30 2 42 4 40 16 C38 30 14 40 14 62 C14 80 44 82 44 64 C44 50 26 50 26 62" fill="none" stroke="var(--ink-900)" stroke-width="3.4" stroke-linecap="round"/></g><line x1="82.42" x2="109.58" y1="101" y2="101" stroke="var(--ink-900)" stroke-width="1.2"/><ellipse cx="96" cy="101" rx="8.58" ry="6.24" transform="rotate(-20 96 101)" fill="#9AA5A5"/><rect x="102.722" y="56.800000000000004" width="1.8" height="44.199999999999996" fill="#9AA5A5"/><ellipse cx="154" cy="88" rx="8.58" ry="6.24" transform="rotate(-20 154 88)" fill="var(--success)"/><rect x="160.722" y="43.800000000000004" width="1.8" height="44.199999999999996" fill="var(--success)"/><ellipse cx="212" cy="75" rx="8.58" ry="6.24" transform="rotate(-20 212 75)" fill="var(--success)"/><rect x="218.722" y="30.800000000000004" width="1.8" height="44.199999999999996" fill="var(--success)"/><ellipse cx="250" cy="62" rx="8.58" ry="6.24" transform="rotate(-20 250 62)" fill="var(--error)"/><rect x="241.47799999999998" y="62" width="1.8" height="44.199999999999996" fill="var(--error)"/><g opacity=".45"><ellipse cx="272" cy="55.5" rx="8.58" ry="6.24" transform="rotate(-20 272 55.5)" fill="var(--success)"/><rect x="263.478" y="55.5" width="1.8" height="44.199999999999996" fill="var(--success)"/></g></svg>
+          <div style="position:relative;height:64px;margin-top:6px"><div style="position:absolute;left:69px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--ink-300);background:#fff;">Do</div><div style="position:absolute;left:127px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--success);background:#E3F4EC;color:var(--success);">Mi<svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></div><div style="position:absolute;left:185px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--success);background:#E3F4EC;color:var(--success);">Sol<svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></div><div style="position:absolute;left:240px;top:0;width:54px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;border:1.5px solid var(--error);background:#FDECEC;color:var(--error);"><s>Si</s></div><div class="t-cap" style="position:absolute;left:240px;top:48px;width:54px;text-align:center;color:var(--success);font-weight:600">→ Do</div></div>
+        </div></div>
+        <div class="px mt-16" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn btn-soft" style="height:48px;font-size:13px"><svg class="icon" style="width:18px;height:18px"><use href="#i-play"/></svg>Correction</button>
+          <button class="btn btn-outline" style="padding:0 10px;font-size:13px"><svg class="icon" style="width:18px;height:18px"><use href="#i-play"/></svg>Ma version</button>
+        </div>
+        <div class="px mt-16"><div class="tile a-sand" style="padding:12px 14px"><span class="t-cap">La dernière note monte encore d'un cran : c'est le <b>Do aigu</b>, une octave au-dessus du Do de départ.</span></div></div>
+        <div class="px bottom"><button class="btn btn-primary btn-block">Dictée suivante</button></div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 EN CLASSE ======================= -->
+<section class="section" id="flow5">
+  <div class="section-title">05 · Parcours</div>
+  <div class="section-name">En classe : quiz en direct, équipe, devoirs</div>
+  <p class="section-desc">Réservé aux élèves connectés. L'élève ne rejoint pas une classe lui-même : le professeur l'ajoute (ou le retire) depuis la plateforme web grâce à son code élève. Le timer est synchronisé par le serveur pour tous les élèves. Le salon d'équipe utilise des messages prédéfinis pour les plus jeunes.</p>
+
+  <div class="frames">
+    <!-- 5.0 Mes classes -->
+    <div>
+      <div class="frame-label"><b>5.0 Mes classes</b><i>Seul le professeur ajoute ou retire un élève</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px mt-8"><div class="t-h1">Mes classes</div></div>
+        <div class="px mt-16">
+          <div class="card row gap-12" style="padding:14px;border:1.5px solid var(--mint-300)">
+            <div class="avatar a-mint" style="color:var(--teal-700)"><svg class="icon"><use href="#i-bell"/></svg></div>
+            <div class="grow"><div class="t-label">M. Martin t'a ajoutée à sa classe</div><div class="t-cap muted">Initiation 1 · il y a 2 min</div></div>
+          </div>
+        </div>
+        <div class="px mt-16">
+          <div class="card row gap-16" style="padding:14px">
+            <div class="arch a-mint" style="width:64px;height:96px;flex:none"><svg class="ill" style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);height:108px;width:30px;color:var(--teal-700)"><use href="#ill-recorder"/></svg></div>
+            <div class="grow"><div class="t-h2">Initiation 1</div><div class="t-cap muted">M. Martin · 18 élèves</div><div class="row gap-8 mt-8"><span class="chip soft" style="height:26px;font-size:11px">Jeudi 17 h</span><span class="chip soft" style="height:26px;font-size:11px;color:#C66B74">2 devoirs</span></div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+        </div>
+        <div class="px mt-24"><div class="t-h2">Une autre classe ?</div><p class="t-cap muted mt-8">Montre ton code à ton professeur. Toi, tu n'as rien à saisir.</p></div>
+        <div class="px mt-12">
+          <div class="tile a-sand row gap-16" style="padding:16px">
+            <div style="width:64px;height:64px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none"><svg class="icon" style="width:44px;height:44px"><use href="#i-qr"/></svg></div>
+            <div class="grow"><div class="t-cap muted">Mon code élève</div><div style="font-size:22px;font-weight:600;letter-spacing:.14em">LEA-4821</div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div>
+          <div class="tab on"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 5.1 Salle d'attente -->
+    <div>
+      <div class="frame-label"><b>5.1 Salle d'attente</b><i>Sons préchargés avant le départ</i></div>
+      <div class="phone"><div class="screen" style="background:linear-gradient(180deg,var(--teal-600) 0%,var(--teal-700) 100%);color:#fff">
+        <div class="statusbar" style="color:#fff"><span>9:41</span><span class="sys"><i style="height:5px;background:#fff"></i><i style="height:8px;background:#fff"></i><i style="height:11px;background:#fff"></i><span class="battery" style="border-color:#fff"></span></span></div>
+        <div class="px mt-16 center"><div class="badge-live mx-auto" style="justify-content:center">En direct</div><h2 class="t-display mt-12" style="color:#fff">Quiz du jeudi</h2><p class="t-cap mt-8" style="color:#CBEDE8">M. Martin · Initiation 1 · 12 questions</p></div>
+        <div class="px mt-32" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;justify-items:center">
+          <div class="avatar a-mint" style="box-shadow:0 0 0 3px #fff">L</div><div class="avatar a-peach">N</div><div class="avatar a-pink">I</div><div class="avatar a-sand">A</div>
+          <div class="avatar a-lilac">J</div><div class="avatar a-mint">M</div><div class="avatar a-peach">S</div><div class="avatar a-pink">E</div>
+          <div class="avatar a-sand">T</div><div class="avatar a-lilac">R</div><div class="avatar a-mint">C</div><div class="avatar" style="border:2px dashed rgba(255,255,255,.5);color:#fff">+7</div>
+        </div>
+        <div class="px mt-32"><div class="tile row gap-12" style="background:rgba(255,255,255,.12)"><svg class="icon" style="color:var(--mint-300)"><use href="#i-check"/></svg><span class="t-cap">Sons chargés · tu es prêt</span></div></div>
+        <div class="bottom center"><svg class="ill mx-auto" style="height:90px;width:78px;color:var(--mint-300)"><use href="#mascot"/></svg><p class="t-body mt-12">En attente du professeur…</p></div>
+        <div class="home-ind" style="background:#fff"></div>
+      </div></div>
+    </div>
+
+    <!-- 5.2 Question en direct -->
+    <div>
+      <div class="frame-label"><b>5.2 Question en direct</b><i>Timer synchronisé (heure serveur)</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px row between mt-8"><span class="t-cap muted">Question 5 / 12</span><span class="t-cap muted">18 / 24 ont répondu</span></div>
+        <div class="mx-auto mt-24" style="width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--teal-600) 0 60%, var(--ink-100) 60% 100%);display:grid;place-items:center">
+          <div style="width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center"><div class="center"><div style="font-size:34px;font-weight:600;line-height:1">12</div><div class="t-cap muted">secondes</div></div></div>
+        </div>
+        <h2 class="t-h1 center px mt-24">Combien de temps dure une blanche ?</h2>
+        <div class="center mt-12"><svg style="width:30px;height:70px;color:var(--ink-900)"><use href="#n-h"/></svg></div>
+        <div class="px mt-24" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="tile a-mint center t-h2" style="padding:22px 8px">1 temps</div>
+          <div class="tile a-peach center t-h2" style="padding:22px 8px;outline:3px solid var(--teal-600)">2 temps</div>
+          <div class="tile a-pink center t-h2" style="padding:22px 8px">3 temps</div>
+          <div class="tile a-sand center t-h2" style="padding:22px 8px">4 temps</div>
+        </div>
+        <div class="bottom center t-cap muted">Réponse envoyée · attends la correction</div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 5.3 Salon d'équipe -->
+    <div>
+      <div class="frame-label"><b>5.3 Salon d'équipe</b><i>Propositions, votes, réactions prédéfinies</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px row between mt-8">
+          <div><div class="t-cap muted">Équipe</div><div class="t-h1">Les Croches</div></div>
+          <div class="row" style="gap:0"><div class="avatar sm a-mint" style="box-shadow:0 0 0 2px #fff">L</div><div class="avatar sm a-peach" style="margin-left:-8px;box-shadow:0 0 0 2px #fff">N</div><div class="avatar sm a-pink" style="margin-left:-8px;box-shadow:0 0 0 2px #fff">I</div></div>
+        </div>
+        <div class="px mt-12"><div class="tile a-mint row between"><span class="t-label">Quel intervalle ?</span><span class="row gap-4 t-label teal"><svg class="icon sm"><use href="#i-clock"/></svg>0:14</span></div></div>
+        <div class="px mt-16 t-h2">Nos propositions</div>
+        <div class="px col gap-12 mt-12">
+          <div class="card" style="padding:12px 14px">
+            <div class="row between"><span class="t-label">Quinte juste</span><span class="t-cap muted">2 votes</span></div>
+            <div class="progress wide mt-8"><i style="width:66%"></i></div>
+            <div class="row mt-8" style="gap:0"><div class="avatar sm a-mint">L</div><div class="avatar sm a-peach" style="margin-left:-6px">N</div></div>
+          </div>
+          <div class="card" style="padding:12px 14px">
+            <div class="row between"><span class="t-label">Quarte juste</span><span class="t-cap muted">1 vote</span></div>
+            <div class="progress wide mt-8"><i style="width:33%;background:var(--mint-300)"></i></div>
+            <div class="row mt-8"><div class="avatar sm a-pink">I</div></div>
+          </div>
+        </div>
+        <div class="px mt-16 chips">
+          <span class="chip">Je pense que c'est ça !</span><span class="chip">Réécoute !</span><span class="chip">Je ne sais pas</span><span class="chip">Bravo !</span>
+        </div>
+        <div class="px bottom col gap-8">
+          <div class="row gap-8 t-cap muted" style="justify-content:center"><svg class="icon sm" style="color:#F2B544"><use href="#i-crown"/></svg>Tu es capitaine pour cette question</div>
+          <button class="btn btn-primary btn-block">Valider pour l'équipe</button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- 5.4 Devoirs -->
+    <div>
+      <div class="frame-label"><b>5.4 Mes devoirs</b><i>À faire / Rendus / Corrigés</i></div>
+      <div class="phone"><div class="screen bg-soft">
+        <div class="statusbar"><span>9:41</span><span class="sys"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><span class="battery"></span></span></div>
+        <div class="px mt-8"><div class="t-h1">Mes devoirs</div><div class="seg mt-12"><span class="on">À faire · 2</span><span>Rendus</span><span>Corrigés</span></div></div>
+        <div class="px col gap-12 mt-16">
+          <div class="card row gap-16">
+            <div class="arch a-sand" style="width:56px;height:76px;flex:none;display:grid;place-items:center"><svg class="ill" style="height:52px;width:40px;color:var(--wood-500)"><use href="#ill-conga"/></svg></div>
+            <div class="grow"><div class="t-h2">Clapback · carte 2</div><div class="t-cap muted">Lignes 1 à 5 · une main</div><div class="row gap-4 mt-8 t-cap" style="color:#C98A1E"><svg class="icon sm"><use href="#i-clock"/></svg>Reste 2 jours</div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+          <div class="card row gap-16">
+            <div class="arch a-peach" style="width:56px;height:76px;flex:none;display:grid;place-items:center"><svg class="icon lg" style="color:var(--wood-500)"><use href="#i-mic"/></svg></div>
+            <div class="grow"><div class="t-h2">Chanter Frère Jacques</div><div class="t-cap muted">Enregistrement · 1 min</div><div class="row gap-4 mt-8 t-cap muted"><svg class="icon sm"><use href="#i-clock"/></svg>Pour lundi</div></div>
+            <svg class="icon"><use href="#i-chev"/></svg>
+          </div>
+          <div class="t-h2 mt-8">Dernière correction</div>
+          <div class="card">
+            <div class="row between"><span class="t-label">Canon n° 12 · voix 2</span><span class="row" style="color:#F2B544"><svg class="icon sm"><use href="#i-star"/></svg><svg class="icon sm"><use href="#i-star"/></svg><svg class="icon sm"><use href="#i-star"/></svg></span></div>
+            <div class="tile a-mint row gap-12 mt-12" style="padding:10px 12px"><div class="icon-btn" style="width:36px;height:36px;background:var(--teal-600);color:#fff"><svg class="icon sm"><use href="#i-play"/></svg></div><div class="grow"><div class="t-cap" style="font-weight:500">Message de M. Martin</div><div class="t-cap muted">0:24</div></div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-home"/></svg></div>Accueil</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-book"/></svg></div>Cours</div>
+          <div class="tab"><div class="pill"><svg class="icon"><use href="#i-headphones"/></svg></div>Ateliers</div>
+          <div class="tab on"><div class="pill"><svg class="icon"><use href="#i-users"/></svg></div>Classes</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<div style="height:80px"></div>
+</body>
+</html>

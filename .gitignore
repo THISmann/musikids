@@ -1,0 +1,24 @@
+node_modules/
+dist/
+dist-http/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Captures des vérifications de bout en bout (régénérées à chaque passage)
+apps/*/scripts/out/
+tests/e2e/out/
+tests/system/last-run.txt
+
+# Configuration locale (le .env racine contient les secrets des microservices)
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+Thumbs.db
+
+# Gardés en local : documents de tiers (recueil et tableau numérisés, captures EarMaster)
+/docs/*.pdf
+/assets/

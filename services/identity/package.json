@@ -1,0 +1,27 @@
+{
+  "name": "@musikids/identity-service",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids : service d'identité (comptes adultes et élèves, sessions, double authentification, enseignants).",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.2",
+    "@musikids/contracts": "0.1.0",
+    "@musikids/demo-data": "0.1.0",
+    "@musikids/music-core": "0.1.0",
+    "@musikids/security": "0.1.0",
+    "@musikids/service-kit": "0.1.0",
+    "fastify": "^5.12.5",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

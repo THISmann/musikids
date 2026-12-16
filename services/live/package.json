@@ -1,0 +1,30 @@
+{
+  "name": "@musikids/live-service",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MusiKids : quiz en direct (WebSocket) — pilotage, projection, élèves.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/websocket": "^11.3.3",
+    "@musikids/contracts": "0.1.0",
+    "@musikids/demo-data": "0.1.0",
+    "@musikids/music-core": "0.1.0",
+    "@musikids/service-kit": "0.1.0",
+    "fastify": "^5.12.5",
+    "ws": "^8.22.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.3"
+  }
+}
