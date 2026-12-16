@@ -86,6 +86,62 @@ export const migrations: Migration[] = [
     id: "002_submission_attempts",
     sql: "ALTER TABLE submissions ADD COLUMN attempts smallint NOT NULL DEFAULT 1;",
   },
+  {
+    id: "003_orchestra",
+    sql: `
+      CREATE TABLE orchestra_scores (
+        id text PRIMARY KEY,
+        teacher_id text NOT NULL,
+        title text NOT NULL,
+        parts jsonb NOT NULL,
+        created_at bigint NOT NULL
+      );
+      CREATE INDEX orchestra_scores_teacher ON orchestra_scores (teacher_id);
+      CREATE TABLE orchestra_assignments (
+        score_id text NOT NULL REFERENCES orchestra_scores (id) ON DELETE CASCADE,
+        student_id text NOT NULL,
+        part smallint NOT NULL,
+        PRIMARY KEY (score_id, student_id)
+      );
+      CREATE INDEX orchestra_assignments_student ON orchestra_assignments (student_id);
+      CREATE TABLE orchestra_takes (
+        id text PRIMARY KEY,
+        score_id text NOT NULL REFERENCES orchestra_scores (id) ON DELETE CASCADE,
+        student_id text NOT NULL,
+        from_measure smallint NOT NULL,
+        to_measure smallint NOT NULL,
+        duration_ms integer NOT NULL,
+        audio bytea NOT NULL,
+        audio_type text NOT NULL,
+        created_at bigint NOT NULL,
+        UNIQUE (score_id, student_id, from_measure, to_measure)
+      );`,
+  },
+  {
+    id: "004_arrangements",
+    sql: `
+      CREATE TABLE arrangements (
+        id text PRIMARY KEY,
+        teacher_id text NOT NULL,
+        title text NOT NULL,
+        composer text NOT NULL DEFAULT '',
+        created_at bigint NOT NULL
+      );
+      CREATE INDEX arrangements_teacher ON arrangements (teacher_id);
+      CREATE TABLE arrangement_files (
+        id text PRIMARY KEY,
+        arrangement_id text NOT NULL REFERENCES arrangements (id) ON DELETE CASCADE,
+        part text NOT NULL,
+        part_key text NOT NULL,
+        kind text NOT NULL,
+        name text NOT NULL,
+        mime text NOT NULL,
+        size integer NOT NULL,
+        data bytea NOT NULL,
+        created_at bigint NOT NULL
+      );
+      CREATE INDEX arrangement_files_arrangement ON arrangement_files (arrangement_id, part_key);`,
+  },
 ];
 
 export const CLASSROOM_LOCK = 41_003;

@@ -9,7 +9,7 @@ import { commonEnv, listEnv, loadEnv } from "@musikids/service-kit/config";
 import { HttpError } from "@musikids/service-kit/errors";
 import { createService, type ServiceHandle } from "@musikids/service-kit/server";
 import { z } from "zod";
-import { LIVE_PATH, pathKnown, resolveUpstream, UPLOAD_PATH, type Upstream } from "./routes";
+import { LIVE_PATH, pathKnown, resolveUpstream, UPLOAD_PATHS, type Upstream } from "./routes";
 
 export type GatewayConfig = ReturnType<typeof loadGatewayConfig>;
 
@@ -122,7 +122,7 @@ function registerBodyParsers(app: FastifyInstance, config: GatewayConfig) {
   // Texte et non Buffer : reply-from sérialiserait un Buffer en JSON au lieu de le relayer tel quel.
   app.addContentTypeParser("application/json", { parseAs: "string", bodyLimit: JSON_LIMIT }, (_request, body, done) => done(null, body));
   app.addContentTypeParser("multipart/form-data", (request, payload, done) => {
-    if (request.method !== "POST" || !UPLOAD_PATH.test(pathOf(request))) {
+    if (request.method !== "POST" || !UPLOAD_PATHS.some((p) => p.test(pathOf(request)))) {
       done(new HttpError("validation", "Type de contenu non accepté"), undefined);
       return;
     }

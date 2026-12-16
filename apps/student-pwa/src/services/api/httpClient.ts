@@ -1,4 +1,7 @@
 import { z } from "../../config/zod";
+import { StudentOrchestraListSchema, StudentOrchestraPartSchema, TakeSchema, type TakeMeta } from "@musikids/contracts/orchestra";
+import { ArrangementListSchema } from "@musikids/contracts/arrangements";
+import { DailyStateSchema, type ActivityRequest } from "@musikids/contracts/practice";
 import { ScoreSchema, ScoreSummariesSchema } from "@musikids/contracts/student/scores";
 import { ApiError, type ApiClient, type ApiErrorCode, type LiveChannel } from "./ApiClient";
 import {
@@ -20,6 +23,7 @@ import {
 } from "./contracts";
 
 const TIMEOUT_MS = 15_000;
+const DOWNLOAD_TIMEOUT_MS = 180_000;
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH";
@@ -179,6 +183,70 @@ export class HttpApiClient implements ApiClient {
     } else {
       await this.request(path, z.unknown(), { method: "POST", body: submission });
     }
+  }
+
+  getOrchestra() {
+    return this.request("/v1/me/orchestra", StudentOrchestraListSchema);
+  }
+
+  getOrchestraPart(scoreId: string) {
+    return this.request(`/v1/me/orchestra/${encodeURIComponent(scoreId)}`, StudentOrchestraPartSchema);
+  }
+
+  submitOrchestraTake(scoreId: string, meta: TakeMeta, recording: Blob) {
+    const form = new FormData();
+    form.set("meta", JSON.stringify(meta));
+    form.set("audio", recording, "prise.webm");
+    return this.request(`/v1/me/orchestra/${encodeURIComponent(scoreId)}/takes`, TakeSchema, { method: "POST", form });
+  }
+
+  /** Audio d'une prise : réponse binaire, avec le même jeton que les autres appels. */
+  getOrchestraTakeAudio(scoreId: string, takeId: string): Promise<Blob> {
+    return this.getBlob(`/v1/me/orchestra/${encodeURIComponent(scoreId)}/takes/${encodeURIComponent(takeId)}/audio`, TIMEOUT_MS);
+  }
+
+  getDaily(day: string) {
+    return this.request(`/v1/me/daily?day=${encodeURIComponent(day)}`, DailyStateSchema);
+  }
+
+  reportActivity(activity: ActivityRequest) {
+    return this.request("/v1/me/activity", DailyStateSchema, { method: "POST", body: activity });
+  }
+
+  getArrangements() {
+    return this.request("/v1/arrangements", ArrangementListSchema);
+  }
+
+  downloadArrangement(arrangementId: string, partKey?: string): Promise<Blob> {
+    const base = `/v1/arrangements/${encodeURIComponent(arrangementId)}/zip`;
+    return this.getBlob(partKey ? `${base}/${encodeURIComponent(partKey)}` : base, DOWNLOAD_TIMEOUT_MS);
+  }
+
+  downloadArrangementFile(arrangementId: string, fileId: string): Promise<Blob> {
+    return this.getBlob(`/v1/arrangements/${encodeURIComponent(arrangementId)}/files/${encodeURIComponent(fileId)}`, DOWNLOAD_TIMEOUT_MS);
+  }
+
+  /** Réponse binaire (audio, archive), avec le même jeton que les autres appels. */
+  private async getBlob(path: string, timeoutMs: number, retry = true): Promise<Blob> {
+    const headers: Record<string, string> = {};
+    if (this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}${path}`, {
+        headers,
+        credentials: "include",
+        mode: "cors",
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new ApiError("network", "Pas de connexion au serveur");
+    }
+    if (response.status === 401 && retry && (await this.restoreSession())) return this.getBlob(path, timeoutMs, false);
+    if (!response.ok) throw await toApiError(response);
+    return response.blob();
   }
 
   openLiveQuiz(quizId: string): LiveChannel {

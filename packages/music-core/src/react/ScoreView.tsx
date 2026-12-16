@@ -69,7 +69,7 @@ export function ScoreView({ score, label, cursors = NO_CURSORS, colors, maxHeigh
             {system.notes.map((n) =>
               cursors
                 .filter((c) => c.index === n.index)
-                .map((c) => <rect key={`${c.color}-${n.index}`} x={n.x - 1.1} y={-1.2} width={2.2} height={6.4} rx={0.7} fill={c.color} opacity={0.38} data-cursor={n.index} />),
+                .map((c) => <rect key={`${c.color}-${n.index}`} x={n.x - 1.1} y={-1.2} width={2.2} height={6.4 + (system.lower?.offset ?? 0)} rx={0.7} fill={c.color} opacity={0.38} data-cursor={n.index} />),
             )}
             <SystemView system={system} clef={score.clef} colors={colors} />
           </g>
@@ -80,41 +80,24 @@ export function ScoreView({ score, label, cursors = NO_CURSORS, colors, maxHeigh
 }
 
 const SystemView = memo(function SystemView({ system, clef, colors }: { system: SystemLayout; clef: ScoreClef; colors: ReadonlyMap<number, string> | undefined }) {
+  const lower = system.lower;
+  const span = lower ? lower.offset + 4 : 4;
   return (
     <>
-      {[0, 1, 2, 3, 4].map((line) => (
-        <line key={line} x1={0} x2={system.width} y1={line} y2={line} stroke={INK} strokeWidth={0.11} />
-      ))}
-      {/* Clé dessinée par `Staff` : 1ʳᵉ ligne à 88, interligne de 13. */}
-      <g transform={`translate(-0.35 0) scale(${1 / 13}) translate(0 -36)`}>
-        <ClefGlyph clef={clef} />
-      </g>
-      {system.keys.map((k, i) => (
-        <AccidentalGlyph key={i} x={k.x + 0.3} y={k.y} sign={k.sign} />
-      ))}
-      {system.times.map((t, i) => (
-        <g key={i} fill={INK} fontFamily="Georgia, serif" fontWeight={700} fontSize={2.7} textAnchor="middle">
-          <text x={t.x} y={1.93}>
-            {t.beats}
-          </text>
-          <text x={t.x} y={3.93}>
-            {t.beatType}
-          </text>
+      <StaffView width={system.width} clef={clef} keys={system.keys} times={system.times} beams={system.beams} ties={system.ties} notes={system.notes} colors={colors} />
+      {lower && (
+        <g transform={`translate(0 ${lower.offset})`}>
+          <StaffView width={system.width} clef={lower.clef} keys={lower.keys} times={system.times} beams={lower.beams} ties={lower.ties} notes={lower.notes} colors={undefined} />
         </g>
-      ))}
+      )}
+      {lower && (
+        <>
+          <line x1={0} x2={0} y1={0} y2={span} stroke={INK} strokeWidth={0.18} />
+          <path d={`M-0.45 0C-1.4 ${span * 0.12} -0.1 ${span * 0.38} -1.05 ${span / 2}C-0.1 ${span * 0.62} -1.4 ${span * 0.88} -0.45 ${span}`} fill="none" stroke={INK} strokeWidth={0.3} />
+        </>
+      )}
       {system.bars.map((bar, i) => (
-        <BarLine key={i} x={bar.x} kind={bar.kind} />
-      ))}
-      {system.beams.map((b, i) => (
-        <path key={i} d={`M${b.x1} ${b.y1 - 0.25}L${b.x2} ${b.y2 - 0.25}L${b.x2} ${b.y2 + 0.25}L${b.x1} ${b.y1 + 0.25}Z`} fill={INK} />
-      ))}
-      {system.ties.map((t, i) => {
-        const bend = t.up ? -1 : 1;
-        const mid = (t.x1 + t.x2) / 2;
-        return <path key={i} d={`M${t.x1} ${t.y}Q${mid} ${t.y + bend * 1.1} ${t.x2} ${t.y}Q${mid} ${t.y + bend * 0.8} ${t.x1} ${t.y}Z`} fill={INK} stroke={INK} strokeWidth={0.06} />;
-      })}
-      {system.notes.map((n) => (
-        <NoteGlyph key={n.index} note={n} color={colors?.get(n.index) ?? INK} />
+        <BarLine key={i} x={bar.x} kind={bar.kind} span={span} lowerAt={lower?.offset} />
       ))}
       {system.entries.map((e) => (
         <text key={e.voice} x={e.x} y={e.y} fontSize={1.75} fontWeight={700} textAnchor="middle" fill="var(--teal-700)">
@@ -125,20 +108,77 @@ const SystemView = memo(function SystemView({ system, clef, colors }: { system: 
   );
 });
 
-function BarLine({ x, kind }: { x: number; kind: SystemLayout["bars"][number]["kind"] }) {
-  if (kind === "single") return <line x1={x} x2={x} y1={0} y2={4} stroke={INK} strokeWidth={0.14} />;
+function StaffView({
+  width,
+  clef,
+  keys,
+  times,
+  beams,
+  ties,
+  notes,
+  colors,
+}: {
+  width: number;
+  clef: ScoreClef;
+  keys: SystemLayout["keys"];
+  times: SystemLayout["times"];
+  beams: SystemLayout["beams"];
+  ties: SystemLayout["ties"];
+  notes: SystemLayout["notes"];
+  colors: ReadonlyMap<number, string> | undefined;
+}) {
+  return (
+    <>
+      {[0, 1, 2, 3, 4].map((line) => (
+        <line key={line} x1={0} x2={width} y1={line} y2={line} stroke={INK} strokeWidth={0.11} />
+      ))}
+      {/* Clé dessinée par `Staff` : 1ʳᵉ ligne à 88, interligne de 13. */}
+      <g transform={`translate(-0.35 0) scale(${1 / 13}) translate(0 -36)`}>
+        <ClefGlyph clef={clef} />
+      </g>
+      {keys.map((k, i) => (
+        <AccidentalGlyph key={i} x={k.x + 0.3} y={k.y} sign={k.sign} />
+      ))}
+      {times.map((t, i) => (
+        <g key={i} fill={INK} fontFamily="Georgia, serif" fontWeight={700} fontSize={2.7} textAnchor="middle">
+          <text x={t.x} y={1.93}>
+            {t.beats}
+          </text>
+          <text x={t.x} y={3.93}>
+            {t.beatType}
+          </text>
+        </g>
+      ))}
+      {beams.map((b, i) => (
+        <path key={i} d={`M${b.x1} ${b.y1 - 0.25}L${b.x2} ${b.y2 - 0.25}L${b.x2} ${b.y2 + 0.25}L${b.x1} ${b.y1 + 0.25}Z`} fill={INK} />
+      ))}
+      {ties.map((t, i) => {
+        const bend = t.up ? -1 : 1;
+        const mid = (t.x1 + t.x2) / 2;
+        return <path key={i} d={`M${t.x1} ${t.y}Q${mid} ${t.y + bend * 1.1} ${t.x2} ${t.y}Q${mid} ${t.y + bend * 0.8} ${t.x1} ${t.y}Z`} fill={INK} stroke={INK} strokeWidth={0.06} />;
+      })}
+      {notes.map((n) => (
+        <NoteGlyph key={n.index} note={n} color={colors?.get(n.index) ?? INK} />
+      ))}
+    </>
+  );
+}
+
+function BarLine({ x, kind, span, lowerAt }: { x: number; kind: SystemLayout["bars"][number]["kind"]; span: number; lowerAt: number | undefined }) {
+  if (kind === "single") return <line x1={x} x2={x} y1={0} y2={span} stroke={INK} strokeWidth={0.14} />;
   const start = kind === "repeatStart";
   const dots = kind === "final" ? null : start ? x + 1.15 : x - 1.2;
   return (
     <g fill={INK}>
-      <rect x={start ? x : x - 0.45} y={-0.05} width={0.45} height={4.1} />
-      <rect x={start ? x + 0.65 : x - 0.8} y={-0.05} width={0.13} height={4.1} />
-      {dots !== null && (
-        <>
-          <circle cx={dots} cy={1.5} r={0.22} />
-          <circle cx={dots} cy={2.5} r={0.22} />
-        </>
-      )}
+      <rect x={start ? x : x - 0.45} y={-0.05} width={0.45} height={span + 0.1} />
+      <rect x={start ? x + 0.65 : x - 0.8} y={-0.05} width={0.13} height={span + 0.1} />
+      {dots !== null &&
+        [0, ...(lowerAt !== undefined ? [lowerAt] : [])].map((dy) => (
+          <g key={dy}>
+            <circle cx={dots} cy={dy + 1.5} r={0.22} />
+            <circle cx={dots} cy={dy + 2.5} r={0.22} />
+          </g>
+        ))}
     </g>
   );
 }
@@ -165,12 +205,20 @@ function NoteGlyph({ note, color }: { note: NoteLayout; color: string }) {
           {note.ledgers.map((ly) => (
             <line key={ly} x1={x - 1.1} x2={x + 1.1} y1={ly} y2={ly} stroke={INK} strokeWidth={0.13} />
           ))}
+          {note.chord?.flatMap((c) => c.ledgers.map((ly) => <line key={`c${ly}`} x1={x - 1.1} x2={x + 1.1} y1={ly} y2={ly} stroke={INK} strokeWidth={0.13} />))}
           {note.accidental && <AccidentalGlyph x={x - 1.35} y={y} sign={note.accidental} />}
-          {note.type === "whole" || note.type === "half" ? (
-            <ellipse cx={x} cy={y} rx={HEAD_RX - (note.type === "half" ? 0.1 : 0)} ry={0.36} transform={`rotate(${note.type === "half" ? -24 : 0} ${x} ${y})`} fill="none" stroke={color} strokeWidth={0.22} />
-          ) : (
-            <ellipse cx={x} cy={y} rx={HEAD_RX} ry={0.46} transform={`rotate(-20 ${x} ${y})`} fill={color} />
-          )}
+          <Head x={x} y={y} type={note.type} color={color} />
+          {note.chord?.map((c, i) => {
+            // Seconde : la tête se décale de l'autre côté de la hampe.
+            const clash = [note.y, ...(note.chord ?? []).slice(0, i).map((o) => o.y)].some((o) => Math.abs(o - c.y) < 0.6);
+            const hx = clash ? x + (note.stem?.up === false ? -1 : 1) * (HEAD_RX * 2 - 0.12) : x;
+            return (
+              <g key={i}>
+                {c.accidental && <AccidentalGlyph x={x - 1.35} y={c.y} sign={c.accidental} />}
+                <Head x={hx} y={c.y} type={note.type} color={color} />
+              </g>
+            );
+          })}
           {note.stem && <StemGlyph note={note} stem={note.stem} color={color} />}
         </>
       )}
@@ -192,11 +240,19 @@ function NoteGlyph({ note, color }: { note: NoteLayout; color: string }) {
   );
 }
 
+function Head({ x, y, type, color }: { x: number; y: number; type: NoteLayout["type"]; color: string }) {
+  return type === "whole" || type === "half" ? (
+    <ellipse cx={x} cy={y} rx={HEAD_RX - (type === "half" ? 0.1 : 0)} ry={0.36} transform={`rotate(${type === "half" ? -24 : 0} ${x} ${y})`} fill="none" stroke={color} strokeWidth={0.22} />
+  ) : (
+    <ellipse cx={x} cy={y} rx={HEAD_RX} ry={0.46} transform={`rotate(-20 ${x} ${y})`} fill={color} />
+  );
+}
+
 function StemGlyph({ note, stem, color }: { note: NoteLayout; stem: NonNullable<NoteLayout["stem"]>; color: string }) {
   const sx = note.x + (stem.up ? HEAD_RX - 0.06 : -HEAD_RX + 0.06);
   return (
     <>
-      <line x1={sx} x2={sx} y1={note.y + (stem.up ? -0.15 : 0.15)} y2={stem.endY} stroke={color} strokeWidth={0.14} />
+      <line x1={sx} x2={sx} y1={(stem.fromY ?? note.y) + (stem.up ? -0.15 : 0.15)} y2={stem.endY} stroke={color} strokeWidth={0.14} />
       <Flags x={sx} y={stem.endY} up={stem.up} count={note.flags} color={color} />
     </>
   );

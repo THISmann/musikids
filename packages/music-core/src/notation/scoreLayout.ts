@@ -1,5 +1,6 @@
 import { ledgerSteps, stemUp } from "../music/staff";
-import type { Accidental, NoteType, Score, ScoreClef, ScorePitch, Step } from "./score";
+import type { Accidental, NoteType, Score, ScoreClef, ScoreNote, ScorePitch, Step } from "./score";
+import { keyAlter } from "./transpose";
 
 /**
  * Mise en page d'une partition à une voix, indépendante du rendu : coupe en
@@ -17,12 +18,21 @@ export interface NoteLayout {
   readonly rest: boolean;
   readonly ledgers: readonly number[];
   readonly accidental?: Accidental | undefined;
-  /** Hampe : sens et ordonnée de l'extrémité (absente sur une ronde). */
-  readonly stem?: { readonly up: boolean; readonly endY: number } | undefined;
+  /** Hampe : sens, ordonnée de départ (tête la plus éloignée) et de l'extrémité (absente sur une ronde). */
+  readonly stem?: { readonly up: boolean; readonly endY: number; readonly fromY?: number | undefined } | undefined;
+  /** Autres têtes de l'accord. */
+  readonly chord?: readonly ChordHead[] | undefined;
   /** Nombre de crochets à dessiner (0 si la note est ligaturée). */
   readonly flags: number;
   readonly fermataY?: number | undefined;
   readonly triplet?: boolean | undefined;
+}
+
+export interface ChordHead {
+  readonly y: number;
+  readonly step: number;
+  readonly ledgers: readonly number[];
+  readonly accidental?: Accidental | undefined;
 }
 
 export interface LineShape {
@@ -45,7 +55,21 @@ export interface SystemLayout {
   readonly ties: readonly { readonly x1: number; readonly x2: number; readonly y: number; readonly up: boolean }[];
   readonly bars: readonly { readonly x: number; readonly kind: "single" | "final" | "repeatStart" | "repeatEnd" }[];
   readonly entries: readonly { readonly x: number; readonly y: number; readonly voice: number }[];
+  /** Seconde portée, dessinée `offset` interlignes sous la première (coordonnées locales). */
+  readonly lower?: LowerLayout | undefined;
 }
+
+export interface LowerLayout {
+  readonly offset: number;
+  readonly clef: ScoreClef;
+  readonly keys: readonly { readonly x: number; readonly y: number; readonly sign: Accidental }[];
+  readonly notes: readonly NoteLayout[];
+  readonly beams: readonly LineShape[];
+  readonly ties: readonly { readonly x1: number; readonly x2: number; readonly y: number; readonly up: boolean }[];
+}
+
+/** Rangs des notes de la seconde portée : à part, pour ne jamais croiser le curseur ni les couleurs. */
+export const LOWER_INDEX = 1_000_000;
 
 export interface ScoreLayout {
   readonly width: number;
@@ -76,22 +100,37 @@ function noteSpace(quarters: number): number {
 
 type Draft = {
   -readonly [K in keyof NoteLayout]: NoteLayout[K];
-} & { at: number; top: number; tieStart: boolean; tieStop: boolean; fermata: boolean };
+} & { at: number; top: number; bottom: number; tieStart: boolean; tieStop: boolean; fermata: boolean };
 
 interface MeasureDraft {
+  /** Instants d'attaque (en noires), toutes portées confondues, et la largeur de chacun. */
+  onsets: number[];
+  accidentals: boolean[];
   widths: number[];
   natural: number;
   lead: number;
   tail: number;
 }
 
+const onsetKey = (at: number) => Math.round(at * 1e4);
+
 function measureDraft(score: Score, m: number): MeasureDraft {
   const measure = score.measures[m] as Score["measures"][number];
-  const widths = measure.notes.map((n) => noteSpace(n.quarters) + (n.accidental ? 1.1 : 0) + n.dots * 0.4);
+  const all: readonly ScoreNote[] = [...measure.notes, ...(score.lower?.measures[m]?.notes ?? [])];
+  const onsets = [...new Set(all.map((n) => onsetKey(n.at)))].sort((a, b) => a - b).map((k) => k / 1e4);
+  const accidentals: boolean[] = [];
+  const widths = onsets.map((at, i) => {
+    const here = all.filter((n) => onsetKey(n.at) === onsetKey(at));
+    const next = onsets[i + 1];
+    const gap = next !== undefined ? next - at : Math.max(measure.quarters - at, Math.min(...here.map((n) => n.quarters)));
+    const accidental = here.some((n) => n.accidental !== undefined || (n.chord?.length ?? 0) > 0);
+    accidentals.push(here.some((n) => n.accidental !== undefined));
+    return noteSpace(Math.max(gap, 0.125)) + (accidental ? 1.1 : 0) + Math.max(0, ...here.map((n) => n.dots)) * 0.4;
+  });
   const changes = m > 0 ? (measure.time ? 2.6 : 0) + (measure.fifths !== undefined ? Math.abs(measure.fifths) + 0.6 : 0) : 0;
   const lead = 1.1 + changes + (measure.repeatStart ? 1.2 : 0);
   const tail = measure.repeatEnd ? 1 : 0.1;
-  return { widths, natural: widths.reduce((s, w) => s + w, 0), lead, tail };
+  return { onsets, accidentals, widths, natural: widths.reduce((s, w) => s + w, 0), lead, tail };
 }
 
 function keySigns(fifths: number, clef: ScoreClef, x: number) {
@@ -116,8 +155,9 @@ function beamGroup(group: Draft[], beams: LineShape[]): void {
     if (length < MIN_STEM) base += dir * (MIN_STEM - length);
   }
   for (const n of group) {
-    n.stem = { up, endY: lineAt(n, base) };
-    n.top = up ? n.stem.endY : n.y - 0.5;
+    n.stem = { up, endY: lineAt(n, base), ...(n.chord ? { fromY: up ? Math.max(n.y, ...n.chord.map((c) => c.y)) : Math.min(n.y, ...n.chord.map((c) => c.y)) } : {}) };
+    n.top = up ? n.stem.endY : Math.min(n.y, ...(n.chord ?? []).map((c) => c.y)) - 0.5;
+    n.bottom = up ? Math.max(n.y, ...(n.chord ?? []).map((c) => c.y)) + 0.7 : n.stem.endY;
   }
   const count = (n: Draft) => FLAGS[n.type];
   for (let level = 0; level < 3; level++) {
@@ -168,23 +208,129 @@ function beamQuarters(time: { beats: number; beatType: number }): number {
   return time.beatType >= 8 ? 1 : 4 / time.beatType;
 }
 
+
+interface StaffPlacement {
+  placed: Draft[];
+  beams: LineShape[];
+}
+
+/** Pose les notes d'une portée sur les abscisses des attaques, puis les ligatures. */
+function placeStaff(
+  notes: readonly ScoreNote[],
+  clef: ScoreClef,
+  xAt: (at: number) => number,
+  firstIndex: number,
+  meter: { beats: number; beatType: number },
+  offset: number,
+  fifths: number,
+): StaffPlacement {
+  const labelled = tripletLabels(notes);
+  const placed: Draft[] = notes.map((note, i) => {
+    const noteX = xAt(note.at);
+    const step = note.pitch ? pitchStep(note.pitch, clef) : 4;
+    const chord: ChordHead[] = (note.chord ?? []).map((p) => {
+      const s = pitchStep(p, clef);
+      return {
+        y: yOf(s),
+        step: s,
+        ledgers: ledgerSteps(s).map(yOf),
+        ...(p.alter !== keyAlter(fifths, p.step) ? { accidental: p.alter > 0 ? ("sharp" as const) : p.alter < 0 ? ("flat" as const) : ("natural" as const) } : {}),
+      };
+    });
+    const steps = [step, ...chord.map((c) => c.step)];
+    const up = stemUp(steps.reduce((sum, v) => sum + v, 0) / steps.length);
+    const ny = yOf(step);
+    const ys = [ny, ...chord.map((c) => c.y)];
+    const highest = Math.min(...ys);
+    const lowest = Math.max(...ys);
+    const hasStem = note.pitch !== null && note.type !== "whole";
+    // Au-delà des lignes supplémentaires, la hampe rejoint la ligne du milieu.
+    const endY = up ? Math.min(highest - STEM, 2) : Math.max(lowest + STEM, 2);
+    return {
+      index: firstIndex + i,
+      x: noteX,
+      y: ny,
+      step,
+      at: note.at,
+      type: note.type,
+      dots: note.dots,
+      rest: note.pitch === null,
+      ledgers: note.pitch ? ledgerSteps(step).map(yOf) : [],
+      accidental: note.accidental,
+      stem: hasStem ? { up, endY, ...(chord.length ? { fromY: up ? lowest : highest } : {}) } : undefined,
+      chord: chord.length ? chord : undefined,
+      flags: note.pitch ? FLAGS[note.type] : 0,
+      triplet: labelled.has(i),
+      top: note.pitch === null ? 0.5 : hasStem && up ? endY : highest - 0.5,
+      bottom: note.pitch === null ? 3.5 : hasStem && !up ? endY : lowest + 0.7,
+      tieStart: note.tieStart ?? false,
+      tieStop: note.tieStop ?? false,
+      fermata: note.fermata ?? false,
+    };
+  });
+
+  const beams: LineShape[] = [];
+  const unit = beamQuarters(meter);
+  let group: Draft[] = [];
+  let slot = -1;
+  const flush = () => {
+    if (group.length > 1) beamGroup(group, beams);
+    group = [];
+  };
+  for (const n of placed) {
+    const s = Math.floor((n.at + offset) / unit + 1e-6);
+    if (n.rest || FLAGS[n.type] === 0) flush();
+    else {
+      if (s !== slot) flush();
+      group.push(n);
+    }
+    slot = s;
+  }
+  flush();
+  return { placed, beams };
+}
+
+type Tie = { x1: number; x2: number; y: number; up: boolean };
+
+/** Liaisons et points d'orgue d'une portée sur un système ; `previous` relie les systèmes. */
+function staffTies(notes: Draft[], previous: { note: Draft | null }, prefixEnd: number, endX: number): Tie[] {
+  const ties: Tie[] = [];
+  for (const n of notes) {
+    if (n.fermata) n.fermataY = Math.min(-0.9, n.top - 0.6);
+    const up = !(n.stem?.up ?? n.step < 4);
+    const tieY = n.y + (up ? -0.75 : 0.75);
+    if (n.tieStop) {
+      const from = previous.note && notes.includes(previous.note) ? previous.note.x + 0.5 : prefixEnd - 0.2;
+      ties.push({ x1: from, x2: n.x - 0.5, y: tieY, up });
+    }
+    if (n.tieStart && n === notes[notes.length - 1]) ties.push({ x1: n.x + 0.5, x2: endX - 0.2, y: tieY, up });
+    previous.note = n;
+  }
+  return ties;
+}
+
 /** `width` est la largeur disponible, en interlignes. */
 export function layoutScore(score: Score, width: number): ScoreLayout {
   const drafts = score.measures.map((_, m) => measureDraft(score, m));
+  const lowerStaff = score.lower;
   const firstIndex: number[] = [];
+  const lowerFirst: number[] = [];
   const times: { beats: number; beatType: number }[] = [];
   const keys: number[] = [];
   let count = 0;
+  let lowerCount = 0;
   let time = { beats: 4, beatType: 4 };
   let fifths = 0;
-  for (const measure of score.measures) {
+  score.measures.forEach((measure, m) => {
     firstIndex.push(count);
     count += measure.notes.length;
+    lowerFirst.push(lowerCount);
+    lowerCount += lowerStaff?.measures[m]?.notes.length ?? 0;
     time = measure.time ?? time;
     fifths = measure.fifths ?? fifths;
     times.push(time);
     keys.push(fifths);
-  }
+  });
 
   const prefix = (m: number) => CLEF_WIDTH + Math.abs(keys[m] ?? 0) + (m === 0 ? 3.2 : 0.4);
   // Coupe gloutonne : une mesure passe à la ligne quand elle serait trop serrée.
@@ -204,7 +350,8 @@ export function layoutScore(score: Score, width: number): ScoreLayout {
   if (line.length) lines.push(line);
 
   let y = 0;
-  let previous: Draft | null = null;
+  const previous: { note: Draft | null } = { note: null };
+  const previousLower: { note: Draft | null } = { note: null };
   const systems: SystemLayout[] = lines.map((measures, lineIndex) => {
     const start = measures[0] as number;
     const prefixEnd = prefix(start);
@@ -214,12 +361,13 @@ export function layoutScore(score: Score, width: number): ScoreLayout {
     const stretch = Math.min(lastLine ? 1.35 : 3, Math.max(0.45, (width - fixed) / natural));
 
     const notes: Draft[] = [];
+    const lowerNotes: Draft[] = [];
     const beams: LineShape[] = [];
-    const ties: { x1: number; x2: number; y: number; up: boolean }[] = [];
+    const lowerBeams: LineShape[] = [];
     const bars: SystemLayout["bars"][number][] = [];
     const entries: { x: number; y: number; voice: number }[] = [];
     const lineTimes: SystemLayout["times"][number][] = [];
-    const lineKeys = keySigns(keys[start] ?? 0, score.clef, CLEF_WIDTH);
+    const keyMarks: { x: number; fifths: number }[] = [{ x: CLEF_WIDTH, fifths: keys[start] ?? 0 }];
     if (start === 0) lineTimes.push({ x: CLEF_WIDTH + Math.abs(keys[0] ?? 0) + 1.5, ...(times[0] as typeof time) });
 
     let x = prefixEnd;
@@ -233,7 +381,7 @@ export function layoutScore(score: Score, width: number): ScoreLayout {
       if (m > start || m === 0) {
         let cx = x + (measure.repeatStart ? 1.6 : 0.7);
         if (m > 0 && measure.fifths !== undefined) {
-          lineKeys.push(...keySigns(measure.fifths, score.clef, cx));
+          keyMarks.push({ x: cx, fifths: measure.fifths });
           cx += Math.abs(measure.fifths) + 0.6;
         }
         if (m > 0 && measure.time) lineTimes.push({ x: cx + 0.9, ...measure.time });
@@ -241,55 +389,21 @@ export function layoutScore(score: Score, width: number): ScoreLayout {
 
       x += draft.lead;
       const measureStart = x;
-      const labelled = tripletLabels(measure.notes);
-      const placed: Draft[] = measure.notes.map((note, i) => {
-        const space = (draft.widths[i] as number) * stretch;
-        const noteX = x + (note.accidental ? 1.1 : 0) + HEAD_RX;
-        x += space;
-        const step = note.pitch ? pitchStep(note.pitch, score.clef) : 4;
-        const up = stemUp(step);
-        const ny = yOf(step);
-        const hasStem = note.pitch !== null && note.type !== "whole";
-        // Au-delà des lignes supplémentaires, la hampe rejoint la ligne du milieu.
-        const endY = up ? Math.min(ny - STEM, 2) : Math.max(ny + STEM, 2);
-        return {
-          index: (firstIndex[m] as number) + i,
-          x: noteX,
-          y: ny,
-          step,
-          at: note.at,
-          type: note.type,
-          dots: note.dots,
-          rest: note.pitch === null,
-          ledgers: note.pitch ? ledgerSteps(step).map(yOf) : [],
-          accidental: note.accidental,
-          stem: hasStem ? { up, endY } : undefined,
-          flags: note.pitch ? FLAGS[note.type] : 0,
-          triplet: labelled.has(i),
-          top: note.pitch === null ? 0.5 : hasStem && up ? endY : ny - 0.5,
-          tieStart: note.tieStart ?? false,
-          tieStop: note.tieStop ?? false,
-          fermata: note.fermata ?? false,
-        };
+      // Abscisse de chaque attaque : la même pour les deux portées.
+      const xs = new Map<number, number>();
+      draft.onsets.forEach((at, i) => {
+        xs.set(onsetKey(at), x + ((draft.accidentals[i] ?? false) ? 1.1 : 0) + HEAD_RX);
+        x += (draft.widths[i] as number) * stretch;
       });
-
-      const unit = beamQuarters(meter);
-      let group: Draft[] = [];
-      let slot = -1;
-      const flush = () => {
-        if (group.length > 1) beamGroup(group, beams);
-        group = [];
-      };
-      for (const n of placed) {
-        const s = Math.floor((n.at + offset) / unit + 1e-6);
-        if (n.rest || FLAGS[n.type] === 0) flush();
-        else {
-          if (s !== slot) flush();
-          group.push(n);
-        }
-        slot = s;
+      const xAt = (at: number) => xs.get(onsetKey(at)) ?? measureStart + HEAD_RX;
+      const upper = placeStaff(measure.notes, score.clef, xAt, firstIndex[m] as number, meter, offset, keys[m] ?? 0);
+      beams.push(...upper.beams);
+      const placed = upper.placed;
+      if (lowerStaff) {
+        const low = placeStaff(lowerStaff.measures[m]?.notes ?? [], lowerStaff.clef, xAt, LOWER_INDEX + (lowerFirst[m] as number), meter, offset, keys[m] ?? 0);
+        lowerNotes.push(...low.placed);
+        lowerBeams.push(...low.beams);
       }
-      flush();
 
       for (const entry of measure.entries) {
         // Un repère placé entre deux notes (« entrée sur le demi-soupir ») s'intercale.
@@ -304,28 +418,48 @@ export function layoutScore(score: Score, width: number): ScoreLayout {
       }
       notes.push(...placed);
       x += draft.tail;
-      if (!placed.length) x = Math.max(x, measureStart + 4);
+      if (!draft.onsets.length) x = Math.max(x, measureStart + 4);
       const last = m === score.measures.length - 1;
       bars.push({ x, kind: measure.repeatEnd ? "repeatEnd" : last ? "final" : "single" });
     }
 
-    for (const n of notes) {
-      if (n.fermata) n.fermataY = Math.min(-0.9, n.top - 0.6);
-      const up = !(n.stem?.up ?? n.step < 4);
-      const tieY = n.y + (up ? -0.75 : 0.75);
-      if (n.tieStop) {
-        const from = previous && notes.includes(previous) ? previous.x + 0.5 : prefixEnd - 0.2;
-        ties.push({ x1: from, x2: n.x - 0.5, y: tieY, up });
-      }
-      if (n.tieStart && n === notes[notes.length - 1]) ties.push({ x1: n.x + 0.5, x2: x - 0.2, y: tieY, up });
-      previous = n;
-    }
+    const ties = staffTies(notes, previous, prefixEnd, x);
+    const lowerTies = lowerStaff ? staffTies(lowerNotes, previousLower, prefixEnd, x) : [];
 
     const highest = Math.min(-1, ...notes.map((n) => (n.fermataY !== undefined ? n.fermataY - 1.3 : n.top - 0.3)), ...entries.map((e) => e.y - 1.6));
-    const lowest = Math.max(5, ...notes.map((n) => Math.max(n.y + 0.7, n.stem && !n.stem.up ? n.stem.endY + 0.3 : 0)));
+    const lowest = Math.max(5, ...notes.map((n) => n.bottom + 0.3));
     const top = y - highest + 0.4;
-    y = top + lowest + 0.9;
-    return { y: top, width: x, fifths: keys[start] ?? 0, prefixEnd, times: lineTimes, keys: lineKeys, notes, beams, ties, bars, entries };
+    let bottom = lowest;
+    let lower: LowerLayout | undefined;
+    if (lowerStaff) {
+      const lowHigh = Math.min(-1, ...lowerNotes.map((n) => n.top - 0.3));
+      const lowLow = Math.max(5, ...lowerNotes.map((n) => n.bottom + 0.3));
+      const gap = Math.max(10, lowest - lowHigh + 1);
+      bottom = gap + lowLow;
+      lower = {
+        offset: gap,
+        clef: lowerStaff.clef,
+        keys: keyMarks.flatMap((k) => keySigns(k.fifths, lowerStaff.clef, k.x)),
+        notes: lowerNotes,
+        beams: lowerBeams,
+        ties: lowerTies,
+      };
+    }
+    y = top + bottom + 0.9;
+    return {
+      y: top,
+      width: x,
+      fifths: keys[start] ?? 0,
+      prefixEnd,
+      times: lineTimes,
+      keys: keyMarks.flatMap((k) => keySigns(k.fifths, score.clef, k.x)),
+      notes,
+      beams,
+      ties,
+      bars,
+      entries,
+      ...(lower ? { lower } : {}),
+    };
   });
 
   return { width, height: y, systems };

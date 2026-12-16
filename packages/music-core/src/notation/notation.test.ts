@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMusicXml } from "./musicxml";
+import { musicXmlParts, parseMusicXml } from "./musicxml";
 import { pulseQuarters, scoreTimeline, voiceCount } from "./score";
 import { layoutScore } from "./scoreLayout";
 import { parseXml, textAt } from "./xml";
@@ -60,6 +60,17 @@ describe("lecture MusicXML", () => {
     expect(pulseQuarters({ beats: 6, beatType: 8 })).toBe(1.5);
     expect(pulseQuarters({ beats: 3, beatType: 2 })).toBe(2);
     expect(pulseQuarters({ beats: 4, beatType: 4 })).toBe(1);
+  });
+
+  it("liste les parties d'un orchestre et lit celle demandée", () => {
+    const head = '<part-list><score-part id="P1"><part-name>Violon 1</part-name></score-part><score-part id="P2"><part-name>Violoncelle</part-name></score-part></part-list>';
+    const xml = `<?xml version="1.0"?><score-partwise>${head}<part id="P1"><measure number="1">${attributes(4, 4)}${note("E", 5, 8, "whole")}</measure></part><part id="P2"><measure number="1">${attributes(4, 4).replace("<sign>G</sign><line>2</line>", "<sign>F</sign><line>4</line>")}${note("C", 3, 8, "whole")}</measure></part></score-partwise>`;
+    expect(musicXmlParts(xml)).toEqual([{ index: 0, name: "Violon 1" }, { index: 1, name: "Violoncelle" }]);
+    expect(parseMusicXml(xml).measures[0]?.notes[0]?.pitch).toMatchObject({ step: "E", octave: 5 });
+    const cello = parseMusicXml(xml, "x", 1);
+    expect(cello.clef).toBe("bass");
+    expect(cello.measures[0]?.notes[0]?.pitch).toMatchObject({ step: "C", octave: 3 });
+    expect(() => parseMusicXml(xml, "x", 2)).toThrow(/partie/);
   });
 
   it("refuse une partition fausse ou vide, avec la mesure en cause", () => {

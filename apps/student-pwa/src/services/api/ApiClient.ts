@@ -1,3 +1,6 @@
+import type { StudentOrchestraPart, StudentOrchestraSummary, Take, TakeMeta } from "@musikids/contracts/orchestra";
+import type { Arrangement } from "@musikids/contracts/arrangements";
+import type { ActivityRequest, DailyState } from "@musikids/contracts/practice";
 import type { ScoreDocument, ScoreSummary } from "@musikids/contracts/student/scores";
 import type {
   AppNotification,
@@ -43,6 +46,21 @@ export interface ApiClient {
   getClasses(): Promise<Classroom[]>;
   getNotifications(): Promise<AppNotification[]>;
   submitHomework(submission: Submission, recording?: Blob): Promise<void>;
+
+  // Orchestre : parties attribuées par le professeur, enregistrées ligne par ligne (compte requis)
+  getOrchestra(): Promise<StudentOrchestraSummary[]>;
+  getOrchestraPart(scoreId: string): Promise<StudentOrchestraPart>;
+  submitOrchestraTake(scoreId: string, meta: TakeMeta, recording: Blob): Promise<Take>;
+  getOrchestraTakeAudio(scoreId: string, takeId: string): Promise<Blob>;
+
+  // Points et pratique quotidienne (compte requis). `day` : jour local AAAA-MM-JJ.
+  getDaily(day: string): Promise<DailyState>;
+  reportActivity(activity: ActivityRequest): Promise<DailyState>;
+
+  // Bibliothèque d'arrangements (compte requis) : ZIP complet, ZIP d'une partie, ou un fichier
+  getArrangements(): Promise<Arrangement[]>;
+  downloadArrangement(arrangementId: string, partKey?: string): Promise<Blob>;
+  downloadArrangementFile(arrangementId: string, fileId: string): Promise<Blob>;
 
   // Quiz en direct
   openLiveQuiz(quizId: string): LiveChannel;

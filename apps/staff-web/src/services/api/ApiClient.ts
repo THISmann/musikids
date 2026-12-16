@@ -1,3 +1,6 @@
+import type { AssignmentsRequest, TeacherOrchestra } from "@musikids/contracts/orchestra";
+import type { Arrangement, ArrangementCreate } from "@musikids/contracts/arrangements";
+import type { TeacherPractice } from "@musikids/contracts/practice";
 import type { LoginRequest, LoginResult, Session, TwoFactorRequest } from "./contracts/auth";
 import type { LiveCommand, LiveState } from "./contracts/quiz";
 import type { EndpointInput, EndpointName, EndpointOutput } from "./endpoints";
@@ -22,6 +25,22 @@ export interface ApiClient {
    * pilote, `screen` pour l'écran de projection (lecture seule).
    */
   openLiveControl(quizId: string, role?: "pilot" | "screen"): LiveControl;
+  /** Orchestre : partitions MusicXML déposées, parties attribuées et prises des élèves. */
+  getOrchestra(): Promise<TeacherOrchestra>;
+  uploadOrchestraScore(file: File, title: string): Promise<{ id: string }>;
+  addOrchestraParts(scoreId: string, file: File): Promise<void>;
+  setOrchestraAssignments(scoreId: string, request: AssignmentsRequest): Promise<void>;
+  deleteOrchestraScore(scoreId: string): Promise<void>;
+  getOrchestraTakeAudio(scoreId: string, takeId: string): Promise<Blob>;
+  // Pratique quotidienne des élèves (`day` : jour local AAAA-MM-JJ)
+  getPractice(day: string): Promise<TeacherPractice>;
+  // Bibliothèque d'arrangements (partagée entre tous les enseignants et élèves)
+  getArrangements(): Promise<Arrangement[]>;
+  createArrangement(request: ArrangementCreate): Promise<{ id: string }>;
+  uploadArrangementFile(arrangementId: string, part: string, file: File): Promise<void>;
+  deleteArrangement(arrangementId: string): Promise<void>;
+  deleteArrangementFile(arrangementId: string, fileId: string): Promise<void>;
+  downloadArrangement(arrangementId: string, partKey?: string): Promise<Blob>;
   /** Outils de démonstration, présents uniquement avec le serveur simulé. */
   readonly demo?: DemoTools;
 }

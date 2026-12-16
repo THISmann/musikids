@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { CurriculumStepsSchema, ProgressQuerySchema, type ProgressSummary } from "@musikids/contracts/internal";
 import { StepProgressSchema } from "@musikids/contracts/student/contracts";
+import { POINTS } from "@musikids/contracts/practice";
+import { awardPoints, registerPracticeInternal, registerPracticeRoutes } from "./practice";
 import { createSeedState } from "@musikids/demo-data/staff/index";
 import { hashSeed } from "@musikids/demo-data/staff/teaching";
 import { quizPassed } from "@musikids/music-core/exercises/scoring";
@@ -27,7 +29,7 @@ const STEPS_TTL_MS = 60_000;
  * vérification, un élève pourrait inscrire « solfege-99 » réussie et sauter
  * tout le parcours, ou remplir la base d'étapes inventées.
  */
-class KnownSteps {
+export class KnownSteps {
   private readonly content: InternalClient;
   private cache: { ids: Set<string>; at: number } | null = null;
 
@@ -70,6 +72,29 @@ const migrations: Migration[] = [
         PRIMARY KEY (student_id, step_id)
       );`,
     ].join("\n"),
+  },
+  {
+    id: "002_points_practice",
+    sql: `
+      CREATE TABLE point_events (
+        student_id text NOT NULL,
+        kind text NOT NULL,
+        ref text NOT NULL,
+        day text NOT NULL,
+        points integer NOT NULL CHECK (points >= 0),
+        at bigint NOT NULL,
+        PRIMARY KEY (student_id, kind, ref, day)
+      );
+      CREATE INDEX point_events_student_at ON point_events (student_id, at DESC);
+      CREATE TABLE practice_log (
+        student_id text NOT NULL,
+        day text NOT NULL,
+        ref text NOT NULL,
+        score real NOT NULL CHECK (score BETWEEN 0 AND 1),
+        minutes integer NOT NULL DEFAULT 0,
+        at bigint NOT NULL,
+        PRIMARY KEY (student_id, day, ref)
+      );`,
   },
 ];
 
@@ -117,6 +142,7 @@ function registerRoutes(app: FastifyInstance, pool: Pool, verifier: JwtVerifier,
     if (!(await steps.has(stepId, request.id))) throw new HttpError("not_found", "Étape introuvable");
     const score = parsedScore.data.score;
     const now = Date.now();
+    const day = new Date(now).toISOString().slice(0, 10);
     return tx(pool, async (db) => {
       const { rows } = await db.query<{ best_score: number; passed: boolean }>(
         `INSERT INTO step_progress (student_id, step_id, best_score, passed, updated_at) VALUES ($1, $2, $3, $4, $5)
@@ -127,6 +153,9 @@ function registerRoutes(app: FastifyInstance, pool: Pool, verifier: JwtVerifier,
       );
       const row = rows[0];
       if (!row) throw new HttpError("server", "Écriture impossible");
+      // Points : le meilleur score du jour pour ce quiz, et un bonus à la première réussite.
+      await awardPoints(db, id, "quiz", stepId, day, score, now);
+      if (row.passed) await awardPoints(db, id, "pass", stepId, "-", POINTS.quizPass, now);
       const summary = (await summaries.lock(db, id)) ?? { id, step: 1, lastActivityAt: now, skills: [0, 0, 0, 0, 0, 0], weekMinutes: 0, weekDays: 0 };
       const solfege = SOLFEGE_STEP.exec(stepId);
       if (row.passed && solfege) summary.step = Math.max(summary.step, Number(solfege[1]) + 1);
@@ -138,9 +167,12 @@ function registerRoutes(app: FastifyInstance, pool: Pool, verifier: JwtVerifier,
     });
   });
 
+  registerPracticeRoutes(app, pool, verifier, steps);
+
   void app.register(
     async (scope) => {
       guardInternal(scope, token);
+      registerPracticeInternal(scope, pool);
       scope.post("/progress/query", async (request) => {
         const parsed = ProgressQuerySchema.safeParse(request.body);
         if (!parsed.success) throw new HttpError("validation", "Requête invalide");

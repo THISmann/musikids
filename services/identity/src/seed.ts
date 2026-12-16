@@ -130,3 +130,64 @@ export async function seedDemo(pool: Pool, box: SecretBox, demoTotp: Map<string,
   });
   return true;
 }
+
+/**
+ * Comptes de test locaux, créés s'ils manquent (même sur une base déjà remplie) :
+ * - enseignant `teacher@musikids.fr` / `teacher` (l'écran de connexion exige une adresse e-mail) ;
+ * - élève `STU-0001` + soleil, lune, étoile (l'application élève se connecte par code et images).
+ */
+export const TEST_TEACHER = { id: "t-test-teacher", email: "teacher@musikids.fr", password: "teacher" } as const;
+export const TEST_STUDENT = { id: "s-stu-0001", code: "STU-0001", images: ["sun", "moon", "star"] as const } as const;
+
+export async function seedTestAccounts(pool: Pool, now = Date.now()): Promise<void> {
+  const staff = await pool.query("SELECT 1 FROM staff_accounts WHERE email = $1", [TEST_TEACHER.email]);
+  if (staff.rowCount === 0) {
+    await saveStaff(pool, {
+      id: TEST_TEACHER.id,
+      email: TEST_TEACHER.email,
+      role: "teacher",
+      status: "active",
+      passwordHash: await hashSecret(TEST_TEACHER.password),
+      totpSecret: null,
+      totpPending: null,
+      totpLastCounter: null,
+      profile: {
+        firstName: "Teacher",
+        lastName: "Test",
+        displayName: "Teacher",
+        school: "MusiKids · compte de test",
+        tone: "mint",
+        notifications: NOTIFICATIONS,
+        twoFactorRequired: false,
+        name: "Teacher Test",
+        lastLogin: null,
+        seedClasses: 0,
+        seedStudents: 0,
+      },
+      createdAt: now,
+    });
+  }
+  const student = await pool.query("SELECT 1 FROM student_accounts WHERE code = $1", [TEST_STUDENT.code]);
+  if (student.rowCount === 0) {
+    await saveStudent(pool, {
+      id: TEST_STUDENT.id,
+      code: TEST_STUDENT.code,
+      secretHash: await hashSecret(studentSecretMaterial(TEST_STUDENT.code, [...TEST_STUDENT.images])),
+      parentEmail: null,
+      profile: {
+        firstName: "Student",
+        age: 9,
+        tone: "mint",
+        avatar: "star",
+        instrument: "piano",
+        level: "initiation",
+        interests: [],
+        naming: "latin",
+        parentValidated: true,
+        registeredAt: now,
+        device: null,
+      },
+      createdAt: now,
+    });
+  }
+}

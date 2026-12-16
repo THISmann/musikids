@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { currentProfileId } from "../session/sessionStore";
 import { db } from "../storage/db";
+import { reportExercise } from "./practice";
 
 /**
  * Meilleurs résultats des ateliers, gardés sur l'appareil (les ateliers
@@ -8,6 +9,8 @@ import { db } from "../storage/db";
  * `best` est un score entre 0 et 1.
  */
 export async function saveBest(exerciseId: string, best: number, stars: number): Promise<void> {
+  // Points et programme quotidien : envoyés à chaque série terminée, même sans nouveau record.
+  reportExercise(exerciseId, best);
   const profileId = currentProfileId();
   const previous = await db.bests.get([profileId, exerciseId]);
   if (previous && previous.best >= best) return;

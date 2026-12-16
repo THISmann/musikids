@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { AVATARS, type Avatar } from "../../services/api/contracts";
 import { useContent } from "../../services/content/contentStore";
+import { usePractice } from "../../services/progress/practice";
 import { useProgress } from "../../services/progress/progressStore";
 import { useSession } from "../../services/session/sessionStore";
 import { useOutbox } from "../../services/storage/outbox";
@@ -44,6 +45,7 @@ export default function ProfilePage() {
     if (guest) leaveGuest();
     else await logout();
     useProgress.getState().reset();
+    usePractice.getState().reset();
     useContent.getState().reset();
     void navigate("/", { replace: true });
   }

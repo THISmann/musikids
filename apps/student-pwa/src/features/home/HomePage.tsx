@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { formatDecimal } from "@musikids/music-core/exercises/scoring";
 import { currentStreak } from "../../services/progress/activity";
+import { usePractice } from "../../services/progress/practice";
 import { useSession } from "../../services/session/sessionStore";
 import { Button, ButtonLink } from "../../ui/components/Button";
 import { ProgressBar } from "../../ui/components/controls";
@@ -12,6 +13,7 @@ import { itemLink } from "../classes/classItems";
 import { LockedClassSheet } from "../classes/LockedClassSheet";
 import { currentStepNumber, moduleToResume, totalStars } from "../courses/roadmap";
 import { ArchArt } from "../shared/ArchArt";
+import { LoadingState } from "../shared/states";
 import { useClasses, useCurriculum } from "../shared/useLearningData";
 
 /** 3.1 Accueil connecté, ou 1.4 Accueil du mode découverte. */
@@ -25,6 +27,11 @@ function StudentHome() {
   const { curriculum, progress } = useCurriculum();
   const { classes } = useClasses();
   const streak = currentStreak();
+  const points = usePractice((s) => s.daily?.points.total);
+  const loadPractice = usePractice((s) => s.load);
+  useEffect(() => {
+    void loadPractice();
+  }, [loadPractice]);
 
   const resume = curriculum ? moduleToResume(curriculum.modules, progress) : undefined;
   const resumeNumber = resume ? currentStepNumber(resume, progress) : 0;
@@ -34,7 +41,16 @@ function StudentHome() {
   const liveClass = classes?.find((c) => live !== undefined && c.items.includes(live));
   const homework = items.filter((i) => (i.kind === "homework" || i.kind === "recording") && i.status === "todo");
 
-  if (!profile) return null;
+  // Session en cours de restauration (serveur lent ou redémarré) : un indicateur plutôt qu'une page vide.
+  if (!profile) {
+    return (
+      <main id="main" className="screen bg-soft">
+        <div className="content">
+          <LoadingState />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main id="main" className="screen bg-soft">
@@ -50,6 +66,12 @@ function StudentHome() {
                 <Icon name="flame" size="sm" style={{ color: "#E07A3F" }} />
                 {streak} jour{streak > 1 ? "s" : ""}
               </span>
+            )}
+            {points !== undefined && (
+              <Link to="/quotidien" className="chip soft" style={{ color: "var(--amber-700)", textDecoration: "none" }} aria-label={`${String(points)} points`}>
+                <Icon name="crown" size="sm" style={{ color: "var(--star)" }} />
+                {points} pts
+              </Link>
             )}
             {curriculum && (
               <span className="chip soft" style={{ color: "var(--amber-700)" }}>
@@ -178,6 +200,17 @@ function GuestHome() {
                 Les notes
               </span>
               <span className="t-cap muted">Reconnaître Do Ré Mi</span>
+            </span>
+          </Link>
+          <Link to="/exercice/canon" className="tile a-lilac col between" style={{ minHeight: 150, textDecoration: "none" }}>
+            <span className="icon-btn white" aria-hidden="true">
+              <Icon name="music" />
+            </span>
+            <span>
+              <span className="t-label" style={{ display: "block" }}>
+                Canons
+              </span>
+              <span className="t-cap muted">Entre quand c'est ton tour</span>
             </span>
           </Link>
           <button type="button" className="tile a-grey col between" style={{ minHeight: 150, textAlign: "left", color: "var(--ink-600)" }} onClick={() => setLockedOpen(true)}>

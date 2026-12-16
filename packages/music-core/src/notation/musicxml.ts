@@ -3,8 +3,9 @@ import { child, children, numberAt, parseXml, textAt, type XmlNode } from "./xml
 
 /**
  * Lecture d'un fichier MusicXML (`score-partwise`) vers le modèle `Score`.
- * On lit la première portée et la première voix ; d'un accord, seule la
- * première note écrite est gardée. Les repères d'entrée des voix sont les marques de
+ * On lit la première voix de chaque portée : la première portée, et la
+ * seconde s'il y en a une (piano : main droite et main gauche). Les
+ * accords sont gardés (`chord`). Les repères d'entrée des voix sont les marques de
  * répétition (`rehearsal`) ou les textes (`words`) réduits à un chiffre.
  */
 const DEFAULT_TEMPO = 90;
@@ -19,8 +20,11 @@ interface Reader {
   divisions: number;
   time: { beats: number; beatType: number };
   fifths: number;
-  voice: string | undefined;
+  /** Voix lue sur chaque portée (« 1 », « 2 ») : la première rencontrée. */
+  voices: Map<string, string>;
 }
+
+type MutableNote = { -readonly [K in keyof ScoreNote]: ScoreNote[K] };
 
 function readPitch(note: XmlNode): ScorePitch | null {
   const pitch = child(note, "pitch");
@@ -41,7 +45,7 @@ function typeFromQuarters(quarters: number): { type: NoteType; dots: number } {
   return { type: quarters >= 4 ? "whole" : "quarter", dots: 0 };
 }
 
-function readNote(node: XmlNode, at: number, quarters: number, measureQuarters: number): ScoreNote {
+function readNote(node: XmlNode, at: number, quarters: number, measureQuarters: number): MutableNote {
   const rest = child(node, "rest");
   const pitch = rest ? null : readPitch(node);
   if (!rest && !pitch) throw new Error("Note sans hauteur (percussion non prise en charge)");
@@ -92,13 +96,16 @@ function readTempo(measure: XmlNode): number | undefined {
   return undefined;
 }
 
-function readMeasure(node: XmlNode, index: number, reader: Reader): ScoreMeasure {
+function readMeasure(node: XmlNode, index: number, reader: Reader): { measure: ScoreMeasure; lower: ScoreNote[] } {
   let time: ScoreMeasure["time"];
   let fifths: number | undefined;
-  const notes: ScoreNote[] = [];
+  const notes: MutableNote[] = [];
+  const lower: MutableNote[] = [];
   const entries: { voice: number; at: number }[] = [];
   let cursor = 0;
   let end = 0;
+  /** Dernière note gardée : les notes `<chord/>` suivantes s'y ajoutent. */
+  let previous: MutableNote | null = null;
 
   for (const item of node.children) {
     if (item.name === "attributes") {
@@ -114,16 +121,30 @@ function readMeasure(node: XmlNode, index: number, reader: Reader): ScoreMeasure
     } else if (item.name === "direction") {
       const voice = readDirectionEntry(item);
       if (voice) entries.push({ voice, at: round(Math.max(0, cursor + (numberAt(item, "offset") ?? 0) / reader.divisions)) });
-    } else if (item.name === "backup") cursor = Math.max(0, cursor - (numberAt(item, "duration") ?? 0) / reader.divisions);
-    else if (item.name === "forward") cursor += (numberAt(item, "duration") ?? 0) / reader.divisions;
-    else if (item.name === "note") {
-      if (child(item, "grace") || child(item, "cue") || child(item, "chord")) continue;
+    } else if (item.name === "backup") {
+      cursor = Math.max(0, cursor - (numberAt(item, "duration") ?? 0) / reader.divisions);
+      previous = null;
+    } else if (item.name === "forward") {
+      cursor += (numberAt(item, "duration") ?? 0) / reader.divisions;
+      previous = null;
+    } else if (item.name === "note") {
+      if (child(item, "grace") || child(item, "cue")) continue;
+      if (child(item, "chord")) {
+        const pitch = child(item, "rest") ? null : readPitch(item);
+        if (previous?.pitch && pitch) previous.chord = [...(previous.chord ?? []), pitch];
+        continue;
+      }
       const quarters = (numberAt(item, "duration") ?? 0) / reader.divisions;
       if (quarters <= 0) throw new Error(`Mesure ${index + 1} : durée de note invalide`);
       const voice = textAt(item, "voice") ?? "1";
-      reader.voice ??= voice;
       const staff = textAt(item, "staff") ?? "1";
-      if (voice === reader.voice && staff === "1") notes.push(readNote(item, cursor, quarters, (reader.time.beats * 4) / reader.time.beatType));
+      if (!reader.voices.has(staff)) reader.voices.set(staff, voice);
+      previous = null;
+      if (voice === reader.voices.get(staff) && (staff === "1" || staff === "2")) {
+        const note = readNote(item, cursor, quarters, (reader.time.beats * 4) / reader.time.beatType);
+        (staff === "1" ? notes : lower).push(note);
+        previous = note;
+      }
       cursor += quarters;
     }
     end = Math.max(end, cursor);
@@ -132,7 +153,7 @@ function readMeasure(node: XmlNode, index: number, reader: Reader): ScoreMeasure
   const repeats = children(node, "barline").map((b) => child(b, "repeat")?.attributes.direction);
   const full = (reader.time.beats * 4) / reader.time.beatType;
   if (end > full + EPSILON) throw new Error(`Mesure ${index + 1} : trop de temps (${round(end)} noires au lieu de ${full})`);
-  return {
+  const measure: ScoreMeasure = {
     number: Number.parseInt(node.attributes.number ?? "", 10) || (node.attributes.number === "0" ? 0 : index + 1),
     quarters: end > 0 ? round(end) : full,
     notes,
@@ -141,22 +162,51 @@ function readMeasure(node: XmlNode, index: number, reader: Reader): ScoreMeasure
     ...(repeats.includes("forward") ? { repeatStart: true } : {}),
     ...(repeats.includes("backward") ? { repeatEnd: true } : {}),
   };
+  return { measure, lower };
 }
 
-export function parseMusicXml(xml: string, fallbackTitle = "Sans titre"): Score {
-  const root = parseXml(xml);
+/** Parties (instruments) d'un fichier MusicXML, dans l'ordre du fichier. */
+export interface MusicXmlPart {
+  readonly index: number;
+  readonly name: string;
+}
+
+function partNodes(root: XmlNode): XmlNode[] {
   if (root.name !== "score-partwise") throw new Error("Ce fichier n'est pas une partition MusicXML « score-partwise »");
-  const nodes = children(child(root, "part"), "measure");
+  return children(root, "part");
+}
+
+/** Liste des parties : nom lu dans `part-list` (`part-name`, sinon `part-abbreviation`). */
+export function musicXmlParts(xml: string): MusicXmlPart[] {
+  const root = parseXml(xml);
+  const parts = partNodes(root);
+  const declared = children(child(root, "part-list"), "score-part");
+  return parts.map((part, index) => {
+    const decl = declared.find((d) => d.attributes.id === part.attributes.id);
+    const name = (textAt(decl, "part-name") ?? textAt(decl, "part-abbreviation") ?? "").replace(/\s+/g, " ").trim();
+    return { index, name: (name || `Partie ${String(index + 1)}`).slice(0, 60) };
+  });
+}
+
+/** `part` : rang de la partie à lire (la première par défaut). */
+export function parseMusicXml(xml: string, fallbackTitle = "Sans titre", part = 0): Score {
+  const root = parseXml(xml);
+  const parts = partNodes(root);
+  if (!parts[part]) throw new Error("Cette partie n'existe pas dans la partition");
+  const nodes = children(parts[part], "measure");
   if (!nodes.length) throw new Error("La partition ne contient aucune mesure");
   if (nodes.length > MAX_MEASURES) throw new Error("Partition trop longue");
 
-  const reader: Reader = { divisions: 1, time: { beats: 4, beatType: 4 }, fifths: 0, voice: undefined };
-  const measures = nodes.map((node, i) => readMeasure(node, i, reader));
-  if (!measures.some((m) => m.notes.some((n) => n.pitch))) throw new Error("La partition ne contient aucune note");
+  const reader: Reader = { divisions: 1, time: { beats: 4, beatType: 4 }, fifths: 0, voices: new Map() };
+  const read = nodes.map((node, i) => readMeasure(node, i, reader));
+  const measures = read.map((r) => r.measure);
+  const hasLower = read.some((r) => r.lower.length > 0);
+  if (!measures.some((m) => m.notes.some((n) => n.pitch)) && !read.some((r) => r.lower.some((n) => n.pitch))) throw new Error("La partition ne contient aucune note");
 
   const identification = child(root, "identification");
   const composer = children(identification, "creator").find((c) => c.attributes.type === "composer") ?? child(identification, "creator");
-  const sign = textAt(child(nodes[0], "attributes"), "clef", "sign");
+  const clefs = children(child(nodes[0], "attributes"), "clef");
+  const clefOf = (staff: string) => (textAt(clefs.find((c) => (c.attributes.number ?? "1") === staff), "sign") === "F" ? ("bass" as const) : ("treble" as const));
   const number = textAt(root, "work", "work-number") ?? textAt(root, "movement-number");
   const source = textAt(identification, "source");
   const author = composer?.text.replace(/\s+/g, " ").trim();
@@ -167,7 +217,8 @@ export function parseMusicXml(xml: string, fallbackTitle = "Sans titre"): Score 
     ...(author ? { composer: author.slice(0, 80) } : {}),
     ...(source ? { source: source.slice(0, 160) } : {}),
     tempo: Math.max(30, Math.min(260, Math.round(tempo * 100) / 100)),
-    clef: sign === "F" ? "bass" : "treble",
+    clef: clefOf("1"),
     measures,
+    ...(hasLower ? { lower: { clef: clefOf("2"), measures: read.map((r) => ({ notes: r.lower })) } } : {}),
   };
 }

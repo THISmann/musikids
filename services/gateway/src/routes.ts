@@ -52,6 +52,27 @@ const EXTRA: { methods: Method[]; path: string; upstream: Upstream }[] = [
   { methods: ["POST"], path: "/v1/me/homework/:homeworkId/submission", upstream: "classroom" },
   { methods: ["GET"], path: "/v1/curriculum", upstream: "content" },
   { methods: ["GET"], path: "/v1/workshops", upstream: "content" },
+  { methods: ["GET", "POST"], path: "/v1/teacher/orchestra", upstream: "classroom" },
+  { methods: ["DELETE"], path: "/v1/teacher/orchestra/:scoreId", upstream: "classroom" },
+  { methods: ["PATCH"], path: "/v1/teacher/orchestra/:scoreId/assignments", upstream: "classroom" },
+  { methods: ["POST"], path: "/v1/teacher/orchestra/:scoreId/parts", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/teacher/orchestra/:scoreId/takes/:takeId/audio", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/me/orchestra", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/me/orchestra/:scoreId", upstream: "classroom" },
+  { methods: ["POST"], path: "/v1/me/orchestra/:scoreId/takes", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/me/orchestra/:scoreId/takes/:takeId/audio", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/me/points", upstream: "progress" },
+  { methods: ["GET"], path: "/v1/me/daily", upstream: "progress" },
+  { methods: ["POST"], path: "/v1/me/activity", upstream: "progress" },
+  { methods: ["GET"], path: "/v1/teacher/practice", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/arrangements", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/arrangements/:id/files/:fileId", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/arrangements/:id/zip", upstream: "classroom" },
+  { methods: ["GET"], path: "/v1/arrangements/:id/zip/:part", upstream: "classroom" },
+  { methods: ["POST"], path: "/v1/teacher/arrangements", upstream: "classroom" },
+  { methods: ["DELETE"], path: "/v1/teacher/arrangements/:id", upstream: "classroom" },
+  { methods: ["POST"], path: "/v1/teacher/arrangements/:id/files", upstream: "classroom" },
+  { methods: ["DELETE"], path: "/v1/teacher/arrangements/:id/files/:fileId", upstream: "classroom" },
   { methods: ["GET"], path: "/v1/scores", upstream: "scores" },
   { methods: ["GET"], path: "/v1/scores/:scoreId", upstream: "scores" },
 ];
@@ -61,8 +82,14 @@ const RULES: Rule[] = [
   ...(Object.keys(endpoints) as EndpointName[]).map((name) => ({ methods: [endpoints[name].method], pattern: compile(endpoints[name].path), upstream: ownerOf(name) })),
 ];
 
-/** Seule route acceptant un envoi `multipart/form-data` (enregistrement audio). */
-export const UPLOAD_PATH = compile("/v1/me/homework/:homeworkId/submission");
+/** Seules routes acceptant un envoi `multipart/form-data` (enregistrements audio, partition d'orchestre). */
+export const UPLOAD_PATHS: readonly RegExp[] = [
+  compile("/v1/me/homework/:homeworkId/submission"),
+  compile("/v1/me/orchestra/:scoreId/takes"),
+  compile("/v1/teacher/orchestra"),
+  compile("/v1/teacher/orchestra/:scoreId/parts"),
+  compile("/v1/teacher/arrangements/:id/files"),
+];
 
 export const LIVE_PATH = /^\/v1\/live\/[a-z0-9-]{1,60}(\/control|\/screen)?$/;
 

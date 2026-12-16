@@ -15,15 +15,21 @@ import type { ClassroomConfig } from "./config";
 import { People, type ClassroomDeps, type Ctx } from "./context";
 import { homeworkHandlers, MATERIALIZING_GETS } from "./homework";
 import { registerInternal } from "./internal";
+import { registerArrangementRoutes } from "./arrangements";
+import { registerOrchestraRoutes } from "./orchestra";
+import { registerPracticeRoutes } from "./practice";
 import { quizHandlers } from "./quiz";
-import { seedDemo } from "./seed";
+import { seedDemo, seedTestClass } from "./seed";
 import { CLASSROOM_LOCK, ClassroomState, migrations } from "./state";
 import { registerStudentRoutes } from "./student";
 
 export async function createClassroomService(config: ClassroomConfig): Promise<ServiceHandle> {
   const pool = createPool(config.DATABASE_URL, "classroom");
   await migrate(pool, migrations);
-  if (config.SEED_DEMO) await seedDemo(pool);
+  if (config.SEED_DEMO) {
+    await seedDemo(pool);
+    await seedTestClass(pool);
+  }
 
   const app = createService({ name: "classroom", logLevel: config.LOG_LEVEL, readiness: async () => void (await pool.query("SELECT 1")) });
   await app.register(multipart, { limits: { fileSize: config.MAX_RECORDING_BYTES, files: 1, fields: 1, parts: 2 } });
@@ -48,6 +54,9 @@ export async function createClassroomService(config: ClassroomConfig): Promise<S
   );
   registerEndpointsWith(app, verifier, endpoints, { ...classHandlers, ...homeworkHandlers, ...quizHandlers }, run);
   registerStudentRoutes(app, deps, verifier);
+  registerOrchestraRoutes(app, deps, verifier);
+  registerArrangementRoutes(app, deps, verifier);
+  registerPracticeRoutes(app, deps, verifier);
   registerInternal(app, deps);
 
   const stopRelay = startJournalRelay(pool, new InternalClient(config.AUDIT_URL, config.INTERNAL_TOKEN, "audit"), "classroom", app.log);

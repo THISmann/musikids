@@ -7,7 +7,7 @@ import { ErrorState, LoadingState } from "../shared/states";
 import { useCurriculum } from "../shared/useLearningData";
 import { currentStepNumber, totalStars } from "./roadmap";
 
-/** 3.2 Cours : la grille des modules (solfège et instruments). */
+/** 3.2 Cours : la grille des modules (solfège et instruments), puis le recueil de canons. */
 export function ModulesPage() {
   const { curriculum, status, progress, retry } = useCurriculum();
 
@@ -52,6 +52,20 @@ export function ModulesPage() {
                 </li>
               );
             })}
+            <li>
+              <Link to="/exercice/canon" className="arch-card">
+                <ArchArt art="ill-staff" color="sand" />
+                <span className="t-label mt-8">Canons</span>
+                <span className="t-cap muted">Portée et métronome</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/lecteur" className="arch-card">
+                <ArchArt art="ill-piano" color="lilac" />
+                <span className="t-label mt-8">Lecteur MusicXML</span>
+                <span className="t-cap muted">Ouvrir, transposer, écouter</span>
+              </Link>
+            </li>
           </ul>
         )}
       </div>

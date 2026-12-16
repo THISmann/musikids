@@ -74,3 +74,33 @@ export async function seedDemo(pool: Pool, now = Date.now()): Promise<boolean> {
   });
   return true;
 }
+
+/** Classe de test du compte enseignant local (`teacher@musikids.fr`), avec l'élève `STU-0001`. */
+export const TEST_CLASS_ID = "c-test-orchestre";
+
+/** L'élève de test et quelques élèves de démonstration d'âges, niveaux et instruments variés. */
+export const TEST_CLASS_STUDENTS = ["s-stu-0001", "s-lea-4821", "s-noa-3157", "s-ine-9024", "s-ada-6610", "s-eth-7126", "s-chl-7639", "s-osc-5410", "s-man-8763"] as const;
+
+export async function seedTestClass(pool: Pool, now = Date.now()): Promise<void> {
+  const existing = await pool.query("SELECT 1 FROM classes WHERE id = $1", [TEST_CLASS_ID]);
+  if (existing.rowCount) return;
+  const model = createSeedState(now).classes[0];
+  if (!model) return;
+  await tables.classes.put(pool, {
+    ...model,
+    id: TEST_CLASS_ID,
+    teacherId: "t-test-teacher",
+    name: "Orchestre (test)",
+    color: "lilac",
+    schedule: "Mercredi 14 h",
+    coTeacher: null,
+    studentIds: [...TEST_CLASS_STUDENTS],
+    teams: [],
+    groups: [],
+    announcements: [],
+    submissionRate: 0,
+    averageScore: 0,
+    weakTopic: null,
+    topics: [],
+  });
+}

@@ -1,3 +1,7 @@
+import { musicXmlParts, parseMusicXml } from "@musikids/music-core/notation/musicxml";
+import { playableLineCount } from "@musikids/music-core/notation/score";
+import { ArrangementCreateSchema, FULL_PART, FULL_PART_KEY, partKey, type Arrangement, type ArrangementCreate } from "@musikids/contracts/arrangements";
+import { AssignmentsRequestSchema, LINE_MEASURES, MAX_ORCHESTRA_FILE_BYTES, type AssignmentsRequest, type TeacherOrchestraScore } from "@musikids/contracts/orchestra";
 import { hashSecret, randomToken, verifySecret } from "@musikids/security/crypto";
 import { RateLimiter, type AttemptState, type AttemptStore } from "@musikids/security/rateLimiter";
 import { generateTotpSecret, totp, verifyTotp } from "@musikids/security/totp";
@@ -357,6 +361,149 @@ export class MockApiClient implements ApiClient {
         return output.data as EndpointOutput<K>;
       }),
     );
+  }
+
+  /* ---------- Orchestre (en mémoire, le temps de la démonstration) ---------- */
+
+  private readonly orchestra: (TeacherOrchestraScore & { teacherId: string })[] = [];
+
+  getOrchestra() {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const state = await this.loadState();
+      const classes = state.classes.filter((c) => c.teacherId === account.id);
+      const students = state.students
+        .filter((st) => classes.some((c) => c.studentIds.includes(st.id)))
+        .map((st) => {
+          const cls = classes.find((c) => c.studentIds.includes(st.id));
+          return { id: st.id, firstName: st.firstName, className: cls?.name ?? "", age: st.age, level: st.level, instrument: st.instrument };
+        });
+      const scores = this.orchestra.filter((o) => o.teacherId === account.id).map(({ teacherId: _t, ...o }) => o);
+      return { scores, students };
+    });
+  }
+
+  uploadOrchestraScore(file: File, title: string) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      if (file.size > MAX_ORCHESTRA_FILE_BYTES) throw new ApiError("validation", "Fichier trop volumineux (4 Mo au plus)");
+      const xml = await file.text();
+      try {
+        const parts = musicXmlParts(xml).map((p) => ({ index: p.index, name: p.name, measures: parseMusicXml(xml, title || file.name, p.index).measures.length, lines: playableLineCount(parseMusicXml(xml, title || file.name, p.index), LINE_MEASURES) }));
+        const id = `or-${String(Date.now())}`;
+        this.orchestra.unshift({ id, teacherId: account.id, title: (title.trim() || parseMusicXml(xml, file.name.replace(/\.[^.]*$/, "")).title).slice(0, 120), createdAt: Date.now(), parts, assignments: [], takes: [] });
+        return { id };
+      } catch (error) {
+        throw new ApiError("validation", error instanceof Error ? error.message : "Fichier MusicXML illisible");
+      }
+    });
+  }
+
+  addOrchestraParts(scoreId: string, file: File) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const score = this.orchestra.find((o) => o.id === scoreId && o.teacherId === account.id);
+      if (!score) throw new ApiError("not_found", "Partition introuvable");
+      const xml = await file.text();
+      try {
+        for (const p of musicXmlParts(xml)) {
+          const parsed = parseMusicXml(xml, file.name, p.index);
+          score.parts.push({ index: score.parts.length, name: p.name, measures: parsed.measures.length, lines: playableLineCount(parsed, LINE_MEASURES) });
+        }
+      } catch (error) {
+        throw new ApiError("validation", error instanceof Error ? error.message : "Fichier MusicXML illisible");
+      }
+    });
+  }
+
+  setOrchestraAssignments(scoreId: string, request: AssignmentsRequest) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const score = this.orchestra.find((o) => o.id === scoreId && o.teacherId === account.id);
+      if (!score) throw new ApiError("not_found", "Partition introuvable");
+      score.assignments = AssignmentsRequestSchema.parse(request).assignments;
+    });
+  }
+
+  deleteOrchestraScore(scoreId: string) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const index = this.orchestra.findIndex((o) => o.id === scoreId && o.teacherId === account.id);
+      if (index < 0) throw new ApiError("not_found", "Partition introuvable");
+      this.orchestra.splice(index, 1);
+    });
+  }
+
+  getOrchestraTakeAudio(): Promise<Blob> {
+    return Promise.reject(new ApiError("not_found", "Aucun enregistrement dans la démonstration"));
+  }
+
+  /* ---------- Pratique quotidienne et arrangements (démonstration, en mémoire) ---------- */
+
+  getPractice(day: string) {
+    return this.network(async () => {
+      const { students } = await this.getOrchestra();
+      const empty = { points: 0, weekPoints: 0, streak: 0, days: [], byKind: {}, lastAt: null };
+      return { today: day, students: students.map((st) => ({ ...st, stats: empty })) };
+    });
+  }
+
+  private readonly arrangements: (Arrangement & { teacherId: string })[] = [];
+
+  getArrangements() {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      return this.arrangements.map(({ teacherId, ...a }) => ({ ...a, mine: teacherId === account.id }));
+    });
+  }
+
+  createArrangement(request: ArrangementCreate) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const parsed = ArrangementCreateSchema.parse(request);
+      const id = `ar-${String(Date.now())}`;
+      this.arrangements.unshift({ id, teacherId: account.id, title: parsed.title, composer: parsed.composer, teacher: account.user.displayName, mine: true, createdAt: Date.now(), size: 0, parts: [] });
+      return { id };
+    });
+  }
+
+  uploadArrangementFile(arrangementId: string, part: string, file: File) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const a = this.arrangements.find((x) => x.id === arrangementId && x.teacherId === account.id);
+      if (!a) throw new ApiError("not_found", "Arrangement introuvable");
+      const full = part === FULL_PART;
+      const key = full ? FULL_PART_KEY : partKey(part);
+      const kind = /\.pdf$/i.test(file.name) ? "pdf" : /\.(musicxml|xml|mxl)$/i.test(file.name) ? "musicxml" : "audio";
+      const entry = { id: `af-${String(Date.now())}-${String(a.size)}`, name: file.name, kind, size: file.size } as const;
+      const existing = a.parts.find((p) => p.key === key);
+      if (existing) existing.files.push(entry);
+      else a.parts.push({ key, name: full ? FULL_PART : part, full, files: [entry] });
+      a.size += file.size;
+    });
+  }
+
+  deleteArrangement(arrangementId: string) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const index = this.arrangements.findIndex((x) => x.id === arrangementId && x.teacherId === account.id);
+      if (index < 0) throw new ApiError("not_found", "Arrangement introuvable");
+      this.arrangements.splice(index, 1);
+    });
+  }
+
+  deleteArrangementFile(arrangementId: string, fileId: string) {
+    return this.network(async () => {
+      const account = await this.requireAccount(["teacher"]);
+      const a = this.arrangements.find((x) => x.id === arrangementId && x.teacherId === account.id);
+      if (!a) throw new ApiError("not_found", "Arrangement introuvable");
+      for (const p of a.parts) p.files = p.files.filter((f) => f.id !== fileId);
+      a.parts = a.parts.filter((p) => p.files.length > 0);
+    });
+  }
+
+  downloadArrangement(): Promise<Blob> {
+    return Promise.reject(new ApiError("not_found", "Téléchargement indisponible dans la démonstration"));
   }
 
   /* ---------- Quiz en direct ---------- */

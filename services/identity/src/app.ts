@@ -13,7 +13,7 @@ import type { IdentityDeps } from "./context";
 import { SecretBox } from "./crypto";
 import { registerInternal } from "./internal";
 import { migrations } from "./migrations";
-import { parseDemoTotp, seedDemo } from "./seed";
+import { parseDemoTotp, seedDemo, seedTestAccounts } from "./seed";
 import { Sessions } from "./sessions";
 import { registerStaffAuth } from "./staffAuth";
 import { registerStudentAuth } from "./studentAuth";
@@ -23,7 +23,10 @@ export async function createIdentityService(config: IdentityConfig): Promise<Ser
   const pool = createPool(config.DATABASE_URL, "identity");
   await migrate(pool, migrations);
   const box = new SecretBox(config.TOTP_ENCRYPTION_KEY);
-  if (config.SEED_DEMO) await seedDemo(pool, box, parseDemoTotp(config.DEMO_TOTP_SECRETS));
+  if (config.SEED_DEMO) {
+    await seedDemo(pool, box, parseDemoTotp(config.DEMO_TOTP_SECRETS));
+    await seedTestAccounts(pool);
+  }
 
   const app = createService({ name: "identity", logLevel: config.LOG_LEVEL, readiness: async () => void (await pool.query("SELECT 1")) });
   await app.register(cookie);

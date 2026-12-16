@@ -1,15 +1,21 @@
 import { z } from "../../config/zod";
+import { TeacherOrchestraSchema, type AssignmentsRequest } from "@musikids/contracts/orchestra";
+import { ArrangementListSchema, type ArrangementCreate } from "@musikids/contracts/arrangements";
+import { TeacherPracticeSchema } from "@musikids/contracts/practice";
 import { ApiError, type ApiClient, type ApiErrorCode, type LiveControl } from "./ApiClient";
 import { LoginResultSchema, SessionSchema, type LoginRequest, type Session, type TwoFactorRequest } from "./contracts/auth";
 import { LiveStateSchema, type LiveCommand, type LiveState } from "./contracts/quiz";
 import { endpoints, type EndpointInput, type EndpointName, type EndpointOutput } from "./endpoints";
 
 const TIMEOUT_MS = 15_000;
+const DOWNLOAD_TIMEOUT_MS = 180_000;
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  form?: FormData;
   auth?: boolean;
+  timeoutMs?: number;
 }
 
 /**
@@ -43,13 +49,13 @@ export class HttpApiClient implements ApiClient {
       response = await fetch(`${this.baseUrl}${path}`, {
         method: options.method ?? "GET",
         headers,
-        body: options.body !== undefined ? JSON.stringify(options.body) : null,
+        body: options.form ?? (options.body !== undefined ? JSON.stringify(options.body) : null),
         credentials: "include",
         mode: "cors",
         cache: "no-store",
         redirect: "error",
         referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
       });
     } catch {
       throw new ApiError("network", "Pas de connexion au serveur");
@@ -129,6 +135,91 @@ export class HttpApiClient implements ApiClient {
       return this.request(qs ? `${path}?${qs}` : path, schema);
     }
     return this.request(path, schema, { method: def.method, body: input });
+  }
+
+  getOrchestra() {
+    return this.request("/v1/teacher/orchestra", TeacherOrchestraSchema);
+  }
+
+  uploadOrchestraScore(file: File, title: string) {
+    const form = new FormData();
+    if (title.trim()) form.set("title", title.trim());
+    form.set("score", file, file.name);
+    return this.request("/v1/teacher/orchestra", z.object({ id: z.string() }), { method: "POST", form });
+  }
+
+  async addOrchestraParts(scoreId: string, file: File) {
+    const form = new FormData();
+    form.set("score", file, file.name);
+    await this.request(`/v1/teacher/orchestra/${encodeURIComponent(scoreId)}/parts`, z.unknown(), { method: "POST", form });
+  }
+
+  async setOrchestraAssignments(scoreId: string, request: AssignmentsRequest) {
+    await this.request(`/v1/teacher/orchestra/${encodeURIComponent(scoreId)}/assignments`, z.unknown(), { method: "PATCH", body: request });
+  }
+
+  async deleteOrchestraScore(scoreId: string) {
+    await this.request(`/v1/teacher/orchestra/${encodeURIComponent(scoreId)}`, z.unknown(), { method: "DELETE" });
+  }
+
+  /** Audio d'une prise d'élève : réponse binaire, avec le même jeton que les autres appels. */
+  getOrchestraTakeAudio(scoreId: string, takeId: string): Promise<Blob> {
+    return this.getBlob(`/v1/teacher/orchestra/${encodeURIComponent(scoreId)}/takes/${encodeURIComponent(takeId)}/audio`, TIMEOUT_MS);
+  }
+
+  getPractice(day: string) {
+    return this.request(`/v1/teacher/practice?day=${encodeURIComponent(day)}`, TeacherPracticeSchema);
+  }
+
+  getArrangements() {
+    return this.request("/v1/arrangements", ArrangementListSchema);
+  }
+
+  createArrangement(request: ArrangementCreate) {
+    return this.request("/v1/teacher/arrangements", z.object({ id: z.string() }), { method: "POST", body: request });
+  }
+
+  async uploadArrangementFile(arrangementId: string, part: string, file: File) {
+    const form = new FormData();
+    form.set("part", part);
+    form.set("file", file, file.name);
+    await this.request(`/v1/teacher/arrangements/${encodeURIComponent(arrangementId)}/files`, z.unknown(), { method: "POST", form, timeoutMs: DOWNLOAD_TIMEOUT_MS });
+  }
+
+  async deleteArrangement(arrangementId: string) {
+    await this.request(`/v1/teacher/arrangements/${encodeURIComponent(arrangementId)}`, z.unknown(), { method: "DELETE" });
+  }
+
+  async deleteArrangementFile(arrangementId: string, fileId: string) {
+    await this.request(`/v1/teacher/arrangements/${encodeURIComponent(arrangementId)}/files/${encodeURIComponent(fileId)}`, z.unknown(), { method: "DELETE" });
+  }
+
+  downloadArrangement(arrangementId: string, partKey?: string): Promise<Blob> {
+    const base = `/v1/arrangements/${encodeURIComponent(arrangementId)}/zip`;
+    return this.getBlob(partKey ? `${base}/${encodeURIComponent(partKey)}` : base, DOWNLOAD_TIMEOUT_MS);
+  }
+
+  /** Réponse binaire (audio, archive), avec le même jeton que les autres appels. */
+  private async getBlob(path: string, timeoutMs: number, retry = true): Promise<Blob> {
+    const headers: Record<string, string> = { "X-Requested-With": "musikids-staff" };
+    if (this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}${path}`, {
+        headers,
+        credentials: "include",
+        mode: "cors",
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new ApiError("network", "Pas de connexion au serveur");
+    }
+    if (response.status === 401 && retry && (await this.restoreSession())) return this.getBlob(path, timeoutMs, false);
+    if (!response.ok) throw await toApiError(response);
+    return response.blob();
   }
 
   openLiveControl(quizId: string, role: "pilot" | "screen" = "pilot"): LiveControl {

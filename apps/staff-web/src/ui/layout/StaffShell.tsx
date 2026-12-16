@@ -75,6 +75,10 @@ export function StaffShell({ role }: { role: "teacher" | "admin" }) {
           { to: "/prof/devoirs", label: "Devoirs", icon: "clipboard" },
           { to: "/prof/quiz", label: "Quiz", icon: "bolt" },
           { to: "/prof/corrections", label: "Corrections", icon: "check-sq", count: counts.corrections },
+          { to: "/prof/pratique", label: "Pratique quotidienne", icon: "sun" },
+          { to: "/prof/orchestre", label: "Orchestre", icon: "music" },
+          { to: "/prof/arrangements", label: "Arrangements", icon: "folder" },
+          { to: "/prof/lecteur", label: "Lecteur MusicXML", icon: "eye" },
           { to: "/prof/statistiques", label: "Statistiques", icon: "chart" },
           { to: "/prof/parametres", label: "Paramètres", icon: "gear" },
         ]

@@ -1,7 +1,12 @@
+import { LINE_MEASURES } from "@musikids/contracts/orchestra";
+import type { Arrangement } from "@musikids/contracts/arrangements";
+import { DAILY_ITEMS, dailyPlan, dailyPoints, exercisePoints, POINTS, streakOf, type ActivityRequest, type DailyEntry, type DailyState } from "@musikids/contracts/practice";
+import { playableLineCount } from "@musikids/music-core/notation/score";
 import { z } from "../../../config/zod";
 import { quizPassed } from "@musikids/music-core/exercises/scoring";
 import { hashSecret, randomToken, verifySecret } from "@musikids/security/crypto";
 import { RateLimiter, type AttemptState, type AttemptStore } from "@musikids/security/rateLimiter";
+import { TakeMetaSchema, type Take, type TakeMeta } from "@musikids/contracts/orchestra";
 import { ApiError, type ApiClient, type LiveChannel } from "../ApiClient";
 import {
   ClassroomsSchema,
@@ -335,6 +340,134 @@ export class MockApiClient implements ApiClient {
       }
       await this.db.submissions.add({ accountId: account.id, submission: data, hasRecording: Boolean(recording), at: Date.now() });
     });
+  }
+
+  // ---------- Orchestre (démonstration : le canon n° 1 sert de partie) ----------
+
+  private readonly takes = new Map<string, { take: Take; blob: Blob }>();
+
+  private async demoPart() {
+    const score = await seedScore("canon-001");
+    if (!score) throw new ApiError("not_found", "Partition introuvable");
+    return { id: "or-demo", title: "Petite marche (démo)", partName: "Flûte", teacher: "M. Martin", score: { ...score, id: "or-demo" } };
+  }
+
+  getOrchestra() {
+    return this.network(async () => {
+      await this.requireAccount();
+      const part = await this.demoPart();
+      return [{ id: part.id, title: part.title, partName: part.partName, teacher: part.teacher, measures: part.score.measures.length, lines: playableLineCount(part.score, LINE_MEASURES), takes: this.takes.size, createdAt: Date.now() - 86_400_000 }];
+    });
+  }
+
+  getOrchestraPart(scoreId: string) {
+    return this.network(async () => {
+      await this.requireAccount();
+      if (scoreId !== "or-demo") throw new ApiError("not_found", "Partition introuvable");
+      return { ...(await this.demoPart()), takes: [...this.takes.values()].map((t) => t.take).sort((a, b) => a.fromMeasure - b.fromMeasure) };
+    });
+  }
+
+  submitOrchestraTake(scoreId: string, meta: TakeMeta, recording: Blob) {
+    return this.network(async () => {
+      await this.requireAccount();
+      if (scoreId !== "or-demo") throw new ApiError("not_found", "Partition introuvable");
+      const data = TakeMetaSchema.parse(meta);
+      if (recording.size === 0 || recording.size > 20 * 1024 * 1024) throw new ApiError("validation", "Enregistrement invalide");
+      const take: Take = { id: `tk-${randomToken(6).toLowerCase().replace(/[^a-z0-9]/g, "")}`, ...data, createdAt: Date.now() };
+      this.takes.set(`${String(data.fromMeasure)}-${String(data.toMeasure)}`, { take, blob: recording });
+      return take;
+    });
+  }
+
+  getOrchestraTakeAudio(scoreId: string, takeId: string) {
+    return this.network(async () => {
+      await this.requireAccount();
+      const found = scoreId === "or-demo" ? [...this.takes.values()].find((t) => t.take.id === takeId) : undefined;
+      if (!found) throw new ApiError("not_found", "Enregistrement introuvable");
+      return found.blob;
+    });
+  }
+
+  /* ---------- Points et pratique quotidienne (simulés en mémoire) ---------- */
+
+  private readonly points = new Map<string, { points: number; at: number; kind: string; ref: string; day: string }>();
+  private readonly practice = new Map<string, DailyEntry & { day: string }>();
+
+  private award(kind: string, ref: string, day: string, points: number) {
+    const key = `${kind}|${ref}|${day}`;
+    const previous = this.points.get(key);
+    if (!previous || points > previous.points) this.points.set(key, { kind, ref, day, points, at: Date.now() });
+  }
+
+  private dailyState(day: string): DailyState {
+    const events = [...this.points.values()];
+    const now = Date.now();
+    const entries = [...this.practice.values()];
+    const start = Date.parse(`${day}T00:00:00Z`) - 29 * 86_400_000;
+    const history = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
+      const done = entries.filter((e) => e.day === d);
+      return { day: d, done: done.length, total: DAILY_ITEMS, score: done.length ? done.reduce((a, e) => a + e.score, 0) / done.length : 0, minutes: done.reduce((a, e) => a + e.minutes, 0) };
+    });
+    return {
+      day,
+      entries: entries.filter((e) => e.day === day).map((e) => ({ ref: e.ref, score: e.score, minutes: e.minutes, at: e.at })),
+      history,
+      streak: streakOf(
+        entries.map((e) => e.day),
+        day,
+      ),
+      points: {
+        total: events.reduce((a, e) => a + e.points, 0),
+        today: events.filter((e) => e.day === day || (e.day === "-" && e.at >= now - 86_400_000)).reduce((a, e) => a + e.points, 0),
+        week: events.filter((e) => e.at >= now - 7 * 86_400_000).reduce((a, e) => a + e.points, 0),
+        recent: events.sort((a, b) => b.at - a.at).slice(0, 20).map(({ kind, ref, points, at }) => ({ kind, ref, points, at })),
+      },
+    };
+  }
+
+  getDaily(day: string) {
+    return this.network(async () => {
+      await this.requireAccount();
+      return this.dailyState(day);
+    });
+  }
+
+  reportActivity(activity: ActivityRequest) {
+    return this.network(async () => {
+      await this.requireAccount();
+      const log = (instrument: Parameters<typeof dailyPlan>[0], ref: string, ratio: number, minutes: number) => {
+        if (!dailyPlan(instrument, activity.day).some((i) => i.ref === ref)) return;
+        const key = `${activity.day}|${ref}`;
+        const previous = this.practice.get(key);
+        this.practice.set(key, { day: activity.day, ref, score: Math.max(previous?.score ?? 0, ratio), minutes: Math.max(previous?.minutes ?? 0, minutes), at: Date.now() });
+        this.award("daily", ref, activity.day, dailyPoints(ratio));
+        if ([...this.practice.values()].filter((e) => e.day === activity.day).length >= DAILY_ITEMS) this.award("daily-bonus", "programme", activity.day, POINTS.dailyBonus);
+      };
+      if (activity.kind === "exercise") {
+        const ref = activity.ref.split(":")[0] ?? activity.ref;
+        this.award("exercise", ref, activity.day, exercisePoints(activity.ratio));
+        if (activity.instrument) log(activity.instrument, ref, activity.ratio, 0);
+      } else if (activity.kind === "lesson") this.award("lesson", activity.ref, "-", POINTS.lesson);
+      else log(activity.instrument, "play", activity.ratio, activity.minutes);
+      return this.dailyState(activity.day);
+    });
+  }
+
+  getArrangements() {
+    return this.network(async () => {
+      await this.requireAccount();
+      return [] as Arrangement[];
+    });
+  }
+
+  downloadArrangement(): Promise<Blob> {
+    return this.network(() => Promise.reject(new ApiError("not_found", "Arrangement introuvable")));
+  }
+
+  downloadArrangementFile(): Promise<Blob> {
+    return this.network(() => Promise.reject(new ApiError("not_found", "Fichier introuvable")));
   }
 
   openLiveQuiz(quizId: string): LiveChannel {

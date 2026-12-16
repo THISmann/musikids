@@ -31,6 +31,13 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "es2022",
       sourcemap: false,
+      rolldownOptions: {
+        output: {
+          // zod et sa configuration (`jitless`) dans le même morceau, évalué avant
+          // tout schéma : sinon un schéma créé plus tôt teste `new Function` (CSP).
+          codeSplitting: { groups: [{ name: "zod", test: /node_modules[\\/]zod[\\/]|src[\\/]config[\\/]zod\.ts/ }] },
+        },
+      },
     },
     preview: { headers },
     plugins: [

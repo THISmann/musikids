@@ -79,6 +79,8 @@ const STATUS_COLOR = { ok: "var(--success)", near: "var(--amber-600)", miss: "va
 
 interface Run {
   voice: number | null;
+  /** Écoute en canon (voix 1 à `voice` jouées par l'application). */
+  listen: boolean;
   plan: Performance;
   musicMs: number;
   quarterMs: number;
@@ -109,7 +111,11 @@ function CanonExercise({ score }: { score: ScoreDocument }) {
   const time = score.measures[0]?.time ?? { beats: 4, beatType: 4 };
   const busy = session.phase !== "idle";
 
-  async function start(mine: number | null) {
+  /**
+   * `mine` : voix frappée par l'élève, ou `null` pour écouter la voix 1 seule.
+   * `listen` : l'application joue les voix 1 à `mine` en canon, sans frappe.
+   */
+  async function start(mine: number | null, listen = false) {
     await audio.unlock();
     silence.current?.();
     const quarterMs = 60000 / bpm / timeline.pulse;
@@ -119,10 +125,10 @@ function CanonExercise({ score }: { score: ScoreDocument }) {
     const endMs = musicMs + plan.endQuarters * quarterMs;
     silence.current = playEvents(performanceEvents(timeline, plan, mine, startMs, quarterMs, click));
     setResult(null);
-    setRun({ voice: mine, plan, musicMs, quarterMs });
+    setRun({ voice: mine, plan, musicMs, quarterMs, listen });
     setClock({ startMs, beatMs: quarterMs * timeline.pulse, beats: timeline.beatsPerMeasure });
 
-    if (mine === null) {
+    if (mine === null || listen) {
       session.run("playing", musicMs, endMs + 200, () => setClock(null));
       return;
     }
@@ -208,7 +214,7 @@ function CanonExercise({ score }: { score: ScoreDocument }) {
             )}
             {pulsesLeft !== null && pulsesLeft > 0 && pulsesLeft <= timeline.beatsPerMeasure && (
               <>
-                <div className="t-cap muted">{tapping ? "Tu entres dans" : "La musique commence dans"}</div>
+                <div className="t-cap muted">{tapping ? "Tu entres dans" : run?.listen && position !== null && position >= 0 ? `La voix ${String(run.voice)} entre dans` : "La musique commence dans"}</div>
                 <div className="count-big">{pulsesLeft}</div>
               </>
             )}
@@ -254,12 +260,17 @@ function CanonExercise({ score }: { score: ScoreDocument }) {
             <>
               <div className="row gap-12">
                 <Button variant="soft" className="grow" icon="headphones" onClick={() => void start(null)}>
-                  Écouter
+                  {voices.length ? "Écouter la voix 1" : "Écouter"}
                 </Button>
-                <Button className="grow" icon="play" onClick={() => void start(voice)}>
-                  {result ? "Recommencer" : "Jouer"}
-                </Button>
+                {voices.length > 0 && (
+                  <Button variant="soft" className="grow" icon="headphones" onClick={() => void start(voice, true)}>
+                    {voice === 2 ? "Écouter 1 et 2" : `Écouter 1 à ${String(voice)}`}
+                  </Button>
+                )}
               </div>
+              <Button block icon="play" onClick={() => void start(voice)}>
+                {result ? "Recommencer" : voices.length ? `Jouer la voix ${String(voice)}` : "Jouer"}
+              </Button>
               {result && (
                 <Button block variant="outline" onClick={finish}>
                   Terminer

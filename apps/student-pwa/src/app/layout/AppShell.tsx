@@ -6,13 +6,15 @@ import { LockedClassSheet } from "../../features/classes/LockedClassSheet";
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: "/accueil", label: "Accueil", icon: "home" },
+  { to: "/quotidien", label: "Quotidien", icon: "sun" },
   { to: "/cours", label: "Cours", icon: "book" },
   { to: "/ateliers", label: "Ateliers", icon: "headphones" },
   { to: "/classes", label: "Classes", icon: "users" },
+  { to: "/orchestre", label: "Orchestre", icon: "music" },
 ];
 
 /**
- * Gabarit des écrans à onglets : 4 onglets fixes, libellés toujours
+ * Gabarit des écrans à onglets : 6 onglets fixes, libellés toujours
  * visibles. Barre en bas sur téléphone et tablette portrait, rail à gauche
  * à partir de 1024 px.
  */
@@ -34,7 +36,7 @@ export function AppShell() {
           <Mascot size={44} />
         </div>
         {TABS.map((tab) => {
-          const locked = guest && tab.to === "/classes";
+          const locked = guest && (tab.to === "/classes" || tab.to === "/orchestre" || tab.to === "/quotidien");
           if (locked) {
             return (
               <button key={tab.to} type="button" className="tab locked" onClick={() => setLockedOpen(true)}>

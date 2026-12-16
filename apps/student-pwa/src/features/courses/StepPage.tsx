@@ -6,6 +6,7 @@ import { parseNote } from "@musikids/music-core/music/notes";
 import { createRng, randomSeed } from "@musikids/music-core/music/random";
 import type { CourseModule, LessonBlock, RichText, Step } from "../../services/api/contracts";
 import { recordActivity } from "../../services/progress/activity";
+import { reportLesson } from "../../services/progress/practice";
 import { useProgress } from "../../services/progress/progressStore";
 import { useSession } from "../../services/session/sessionStore";
 import { Button } from "../../ui/components/Button";
@@ -64,6 +65,7 @@ function StepFlow({ module, step }: { module: CourseModule; step: Step }) {
   const ready = step.lesson.length > 0 && step.bank.questions.length + step.bank.generators.length * STEP_QUIZ_LENGTH >= STEP_QUIZ_LENGTH;
 
   function startQuiz() {
+    if (phase.kind === "lesson") reportLesson(step.id);
     setPhase({ kind: "quiz", quiz: buildStepQuiz(createRng(randomSeed()), step.bank, naming) });
   }
 

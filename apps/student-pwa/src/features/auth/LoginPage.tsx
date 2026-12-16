@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { api, isApiError } from "../../services/api";
 import { SECRET_IMAGES, SECRET_LENGTH, type SecretImage } from "../../services/api/contracts";
 import { useContent } from "../../services/content/contentStore";
+import { usePractice } from "../../services/progress/practice";
 import { useProgress } from "../../services/progress/progressStore";
 import { useSession } from "../../services/session/sessionStore";
 import { BottomSheet } from "../../ui/components/BottomSheet";
@@ -70,6 +71,7 @@ export function LoginPage() {
       try {
         await login({ code, images });
         useContent.getState().reset();
+        usePractice.getState().reset();
         await useProgress.getState().load();
         const from = (location.state as { from?: string } | null)?.from;
         void navigate(from && from.startsWith("/") && !from.startsWith("//") ? from : "/accueil", { replace: true });

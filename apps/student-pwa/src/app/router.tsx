@@ -35,12 +35,17 @@ const TwoHandsPage = lazy(() => import("../features/exercises/clapback/TwoHandsP
 const CanonPage = lazy(() => import("../features/exercises/clapback/CanonPage"));
 const RhythmCardsPage = lazy(() => import("../features/exercises/reading/RhythmCardsPage"));
 const RhythmReadingPage = lazy(() => import("../features/exercises/reading/RhythmReadingPage"));
+const OrchestraListPage = lazy(() => import("../features/orchestra/OrchestraListPage"));
+const MusicXmlReaderPage = lazy(() => import("../features/reader/MusicXmlReaderPage"));
+const OrchestraPartPage = lazy(() => import("../features/orchestra/OrchestraPartPage"));
 const CanonListPage = lazy(() => import("../features/exercises/canon/CanonListPage"));
 const CanonScorePage = lazy(() => import("../features/exercises/canon/CanonScorePage"));
 const MetronomePage = lazy(() => import("../features/metronome/MetronomePage"));
 const RhythmDictationPage = lazy(() => import("../features/exercises/clapback/RhythmDictationPage"));
 const NoteNamingPage = lazy(() => import("../features/exercises/reading/NoteNamingPage"));
 const DictationPage = lazy(() => import("../features/exercises/dictation/DictationPage"));
+const DailyPage = lazy(() => import("../features/daily/DailyPage"));
+const PlayPage = lazy(() => import("../features/daily/PlayPage"));
 const NotFoundPage = lazy(() => import("./NotFoundPage"));
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -82,9 +87,13 @@ export const router = createBrowserRouter([
               { path: "/classes", element: <ClassesPage /> },
               { path: "/classes/:classId", element: <RequireAccount><Lazy><ClassDetailPage /></Lazy></RequireAccount> },
               { path: "/devoirs", element: <RequireAccount><Lazy><HomeworkPage /></Lazy></RequireAccount> },
+              { path: "/quotidien", element: <RequireAccount><Lazy><DailyPage /></Lazy></RequireAccount> },
+              { path: "/orchestre", element: <RequireAccount><Lazy><OrchestraListPage /></Lazy></RequireAccount> },
+              { path: "/lecteur", element: <Lazy><MusicXmlReaderPage /></Lazy> },
               { path: "/profil", element: <Lazy><ProfilePage /></Lazy> },
             ],
           },
+          { path: "/quotidien/jouer", element: <RequireAccount><Lazy><PlayPage /></Lazy></RequireAccount> },
           { path: "/metronome", element: <Lazy><MetronomePage /></Lazy> },
           { path: "/calibration", element: <Lazy><CalibrationPage /></Lazy> },
           { path: "/cours/:moduleId/etape/:stepId", element: <Lazy><StepPage /></Lazy> },
@@ -104,6 +113,7 @@ export const router = createBrowserRouter([
               { path: "/exercice/dictee", element: <Lazy><DictationPage /></Lazy> },
             ],
           },
+          { path: "/orchestre/:scoreId", element: <RequireAccount><Lazy><OrchestraPartPage /></Lazy></RequireAccount> },
           { path: "/devoirs/:homeworkId/enregistrer", element: <RequireAccount><Lazy><RecordingPage /></Lazy></RequireAccount> },
           { path: "/direct/:quizId", element: <RequireAccount><Lazy><LiveQuizPage /></Lazy></RequireAccount> },
         ],

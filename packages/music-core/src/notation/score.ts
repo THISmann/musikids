@@ -28,6 +28,8 @@ export interface ScoreNote {
   readonly tieStart?: boolean | undefined;
   readonly tieStop?: boolean | undefined;
   readonly triplet?: boolean | undefined;
+  /** Autres notes de l'accord (même durée), en plus de `pitch`. */
+  readonly chord?: readonly ScorePitch[] | undefined;
 }
 
 export interface ScoreMeasure {
@@ -52,6 +54,16 @@ export interface Score {
   readonly tempo: number;
   readonly clef: ScoreClef;
   readonly measures: readonly ScoreMeasure[];
+  /**
+   * Seconde portée (piano : main gauche), mesure pour mesure avec `measures`.
+   * Elle se lit et s'entend avec la première ; le curseur suit la première.
+   */
+  readonly lower?: LowerStaff | undefined;
+}
+
+export interface LowerStaff {
+  readonly clef: ScoreClef;
+  readonly measures: readonly { readonly notes: readonly ScoreNote[] }[];
 }
 
 const SEMITONES: Record<Step, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -90,12 +102,15 @@ export interface ScoreTimeline {
   readonly pickup: number;
   readonly pulse: number;
   readonly beatsPerMeasure: number;
+  /** Notes de la seconde portée, placées dans le temps (vide s'il n'y en a pas). */
+  readonly lower: readonly PlacedNote[];
 }
 
 export function scoreTimeline(score: Score): ScoreTimeline {
   const notes: PlacedNote[] = [];
   const pulses: PulseMark[] = [];
   const entries: { voice: number; at: number }[] = [];
+  const lower: PlacedNote[] = [];
   let time = score.measures[0]?.time ?? { beats: 4, beatType: 4 };
   const firstTime = time;
   let start = 0;
@@ -114,13 +129,14 @@ export function scoreTimeline(score: Score): ScoreTimeline {
       if (at > -1e-6 && at < measure.quarters - 1e-6) pulses.push({ at: start + at, beat: b, beats });
     }
     measure.notes.forEach((note) => notes.push({ ...note, start: start + note.at, measure: m, index: notes.length }));
+    score.lower?.measures[m]?.notes.forEach((note) => lower.push({ ...note, start: start + note.at, measure: m, index: lower.length }));
     measure.entries.forEach((e) => entries.push({ voice: e.voice, at: start + e.at }));
     start += measure.quarters;
   });
 
   const pulse = pulseQuarters(firstTime);
   entries.sort((a, b) => a.voice - b.voice);
-  return { notes, pulses, entries, quarters: start, pickup, pulse, beatsPerMeasure: Math.round((firstTime.beats * 4) / firstTime.beatType / pulse) };
+  return { notes, pulses, entries, quarters: start, pickup, pulse, beatsPerMeasure: Math.round((firstTime.beats * 4) / firstTime.beatType / pulse), lower };
 }
 
 /** Nombre de voix d'un canon, d'après ses repères d'entrée. */
@@ -139,4 +155,47 @@ export function summarizeScore(id: string, score: Score) {
     measures: score.measures.length,
     time: score.measures[0]?.time ?? { beats: 4, beatType: 4 },
   };
+}
+
+/** Des mesures sans aucune note à jouer (seulement des silences), sur toutes les portées données. */
+export function restOnly(measures: readonly { readonly notes: readonly ScoreNote[] }[]): boolean {
+  return measures.every((m) => m.notes.every((n) => n.pitch === null));
+}
+
+/** Nombre de lignes de `size` mesures qui contiennent au moins une note (sur l'une ou l'autre portée). */
+export function playableLineCount(score: Score, size: number): number {
+  let count = 0;
+  for (let i = 0; i < score.measures.length; i += size) {
+    if (!restOnly(score.measures.slice(i, i + size)) || !restOnly(score.lower?.measures.slice(i, i + size) ?? [])) count++;
+  }
+  return count;
+}
+
+/** Ce qui sonne : début et durée tenue (liaisons comprises), en noires, et les hauteurs MIDI. */
+export interface SoundingEvent {
+  readonly start: number;
+  readonly quarters: number;
+  readonly midis: readonly number[];
+}
+
+function held(notes: readonly PlacedNote[], first: number): number {
+  let i = first;
+  let total = notes[i]?.quarters ?? 0;
+  while (notes[i]?.tieStart && notes[i + 1]?.tieStop) {
+    i++;
+    total += notes[i]?.quarters ?? 0;
+  }
+  return total;
+}
+
+/** Toutes les notes à jouer, accords et seconde portée compris, dans l'ordre du temps. */
+export function soundingEvents(t: ScoreTimeline): SoundingEvent[] {
+  const out: SoundingEvent[] = [];
+  for (const list of [t.notes, t.lower]) {
+    list.forEach((n, i) => {
+      if (!n.pitch || n.tieStop) return;
+      out.push({ start: n.start, quarters: held(list, i), midis: [n.pitch, ...(n.chord ?? [])].map(pitchMidi) });
+    });
+  }
+  return out.sort((a, b) => a.start - b.start);
 }
